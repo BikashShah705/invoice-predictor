@@ -1034,6 +1034,102 @@ body.auth-locked .ug-footer { display: none !important; }
 .mp-bar { height: 8px; border-radius: 99px; background: var(--rule); overflow: hidden; }
 .mp-bar u { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 
+
+/* ===== UPGRADE: AMAZON NOW (TEZ) LIVE LINK + PO vs DC AMOUNT & GST AUDIT ===== */
+#amzAuditDialog {
+  width: min(1440px, calc(100vw - 16px));
+  height: calc(100vh - 16px);
+  max-height: none;
+  padding: 0;
+}
+#amzAuditDialog[open] { display: flex; }
+#amzAuditDialog .md-box {
+  flex: 1; min-height: 0; max-height: none; width: 100%;
+  padding: 14px 20px 18px; gap: 12px; overflow: auto;
+}
+.amz-conn-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+  background: var(--sunken); border: 1px solid var(--rule-strong); border-radius: 12px; padding: 9px 14px;
+  font-size: .83rem;
+}
+.amz-conn-bar.live { background: var(--ok-soft); border-color: var(--ok); }
+.amz-setup-box {
+  background: var(--surface-solid); border: 1.5px solid var(--accent); border-radius: 14px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.amz-setup-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.amz-setup-row input {
+  flex: 1 1 320px; font: inherit; font-size: .86rem; padding: 8px 11px;
+  border: 1.5px solid var(--rule-strong); border-radius: 9px; background: var(--sunken); color: var(--ink);
+}
+.amz-inputs {
+  display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px;
+}
+@media (max-width: 960px) { .amz-inputs { grid-template-columns: 1fr; } }
+.amz-card {
+  background: var(--sunken); border: 1px solid var(--rule);
+  border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+}
+.amz-card-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+}
+.amz-card-head strong { font-size: .92rem; color: var(--ink); }
+.amz-fetch-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.amz-fetch-bar input {
+  flex: 1 1 200px; font: inherit; font-size: .88rem; padding: 7px 10px;
+  border: 1.5px solid var(--rule-strong); border-radius: 9px; background: var(--surface-solid); color: var(--ink);
+}
+.amz-paste {
+  width: 100%; min-height: 68px; max-height: 130px; resize: vertical;
+  font: 400 .79rem/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 8px 10px; border: 1.5px dashed var(--rule-strong); border-radius: 10px;
+  background: var(--surface-solid); color: var(--ink);
+}
+.amz-paste:focus { border-color: var(--accent); outline: none; border-style: solid; }
+.amz-row-flex { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.amz-kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;
+}
+.amz-kpi {
+  background: var(--surface-solid); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 14px;
+}
+.amz-kpi small { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); font-weight: 700; }
+.amz-kpi b { font-size: 1.3rem; color: var(--ink); letter-spacing: -.01em; }
+.amz-kpi span { display: block; font-size: .75rem; color: var(--ink-2); margin-top: 2px; }
+.amz-kpi.bad { background: var(--bad-soft); border-color: var(--bad); }
+.amz-kpi.bad b { color: var(--bad); }
+.amz-kpi.ok { background: var(--ok-soft); border-color: var(--ok); }
+.amz-kpi.ok b { color: var(--ok); }
+.amz-kpi.warn { background: var(--warn-soft); border-color: var(--warn); }
+.amz-kpi.warn b { color: var(--warn); }
+.amz-alert-box {
+  border-radius: 12px; padding: 10px 14px; font-size: .85rem; line-height: 1.45;
+  border: 1px solid var(--rule);
+}
+.amz-alert-box.bad { background: var(--bad-soft); color: var(--bad-ink); border-color: var(--bad); }
+.amz-alert-box.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.amz-alert-box.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.amz-alert-box ul { margin: 5px 0 0; padding-left: 18px; }
+.amz-gst-wrap {
+  border: 1px solid var(--rule); border-radius: 12px; overflow: auto; background: var(--surface-solid);
+}
+.amz-table-wrap {
+  border: 1px solid var(--rule); border-radius: 12px; overflow: auto; max-height: 46vh; background: var(--surface-solid);
+}
+#amzAuditTable th, #amzAuditTable td { padding: 7px 8px; font-size: .83rem; }
+#amzAuditTable tr.amz-err td { background: var(--bad-soft); }
+#amzAuditTable tr.amz-err td:first-child { box-shadow: inset 3px 0 0 var(--bad); }
+#amzAuditTable tr.amz-warn td { background: var(--warn-soft); }
+#amzAuditTable tr.amz-warn td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
+.amz-sub { font-size: .75rem; color: var(--ink-3); display: block; }
+.amz-diff-bad { color: var(--bad); font-weight: 700; }
+.amz-diff-ok { color: var(--ok); font-weight: 600; }
+.amz-diff-warn { color: var(--warn); font-weight: 700; }
+.amz-select {
+  font: inherit; font-size: .84rem; padding: 6px 10px; border-radius: 8px;
+  border: 1px solid var(--rule-strong); background: var(--surface-solid); color: var(--ink);
+}
+
 </style>
 </head>
 <body class="auth-locked">
@@ -6541,5 +6637,1127 @@ maybeRun();
   }
 })();
 </script>
+
+<script id="ivpAmazonAuditModule">
+/* ===== AMAZON NOW (TEZ) LIVE GOOGLE SHEET LINK + PO vs DC AMOUNT & GST AUDIT ===== */
+(function () {
+  if (window.__ivpAmazonAuditLoaded) return;
+  window.__ivpAmazonAuditLoaded = true;
+
+  const LS_URL_KEY = "ivp_amz_sheet_url_v1";
+  const FB_PATH = "ivp_v14/settings/amazonSheetUrl";
+  const APPS_SCRIPT_TEMPLATE = "// ===== UGAOO : AMAZON NOW (TEZ) \u2014 LIVE AUDIT WEB APP =====\n// Paste in Google Sheet -> Extensions -> Apps Script -> Deploy -> New deployment -> Web app\n// Execute as: Me | Who has access: Anyone\n\nfunction doGet(e) {\n  try {\n    var p = (e && e.parameter) ? e.parameter : {};\n    var action = (p.action || \"fetch\").toLowerCase();\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    var monthTabs = getMonthTabs_(ss);\n\n    if (action === \"ping\") {\n      return jsonOut_({\n        ok: true,\n        sheetName: ss.getName(),\n        tabs: monthTabs.map(function(t) { return t.name; })\n      });\n    }\n\n    var qRaw = String(p.q || p.po || p.appt || \"\").trim();\n    var monthHint = String(p.month || \"\").trim();\n    var orderedTabs = orderTabsByMonth_(monthTabs, monthHint);\n\n    if (action === \"list\") {\n      var target = orderedTabs.length ? orderedTabs[0] : null;\n      if (!target) return jsonOut_({ ok: false, error: \"Koi month tab nahi mila.\" });\n      var parsed = extractBlocksFromSheet_(target.sheet);\n      var summary = parsed.blocks.map(function(b) {\n        return { po: b.po, appt: b.appt, fc: b.fc, status: b.status, items: b.rows.length };\n      });\n      return jsonOut_({ ok: true, tabName: target.name, blocks: summary });\n    }\n\n    if (!qRaw) {\n      return jsonOut_({ ok: false, error: \"PO Number ya Appointment ID missing hai.\" });\n    }\n\n    var qNorm = normKey_(qRaw);\n    for (var i = 0; i < orderedTabs.length; i++) {\n      var tab = orderedTabs[i];\n      var data = extractBlocksFromSheet_(tab.sheet);\n      var matchedBlocks = data.blocks.filter(function(b) {\n        var bp = normKey_(b.po);\n        var ba = normKey_(b.appt);\n        return (bp && (bp === qNorm || bp.indexOf(qNorm) !== -1 || qNorm.indexOf(bp) !== -1)) ||\n               (ba && (ba === qNorm || ba.indexOf(qNorm) !== -1 || qNorm.indexOf(ba) !== -1));\n      });\n      if (matchedBlocks.length > 0) {\n        var outRows = [data.headers];\n        matchedBlocks.forEach(function(b, idx) {\n          if (idx > 0) outRows.push([]);\n          b.rows.forEach(function(r) { outRows.push(r); });\n        });\n        return jsonOut_({\n          ok: true,\n          tabName: tab.name,\n          query: qRaw,\n          matchedCount: matchedBlocks.length,\n          matchedPos: matchedBlocks.map(function(b) { return b.po; }),\n          matchedAppts: matchedBlocks.map(function(b) { return b.appt; }),\n          fc: matchedBlocks[0].fc,\n          status: matchedBlocks[0].status,\n          rows: outRows\n        });\n      }\n    }\n\n    return jsonOut_({\n      ok: false,\n      error: '\"' + qRaw + '\" kisi bhi month tab (' + orderedTabs.slice(0, 6).map(function(t){return t.name;}).join(\", \") + ') me nahi mila.',\n      tabs: monthTabs.map(function(t) { return t.name; })\n    });\n  } catch (err) {\n    return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });\n  }\n}\n\nfunction normKey_(s) {\n  return String(s || \"\").toUpperCase().replace(/[^A-Z0-9]/g, \"\");\n}\n\nfunction parseMonthName_(name) {\n  var m = String(name || \"\").trim().match(/^(jan|feb|mar|apr|may|jun|june|jul|july|aug|sep|sept|oct|nov|dec)[a-z]*[\\s\\-_]*(\\d{2,4})$/i);\n  if (!m) return null;\n  var map = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };\n  var mon = map[m[1].toLowerCase().slice(0, 3)];\n  var yr = parseInt(m[2], 10);\n  if (yr < 100) yr += 2000;\n  return { month: mon, year: yr, sortKey: yr * 100 + mon };\n}\n\nfunction getMonthTabs_(ss) {\n  var list = [];\n  ss.getSheets().forEach(function(sh) {\n    var info = parseMonthName_(sh.getName());\n    if (info) list.push({ name: sh.getName(), sheet: sh, month: info.month, year: info.year, sortKey: info.sortKey });\n  });\n  list.sort(function(a, b) { return b.sortKey - a.sortKey; });\n  return list;\n}\n\nfunction orderTabsByMonth_(monthTabs, hint) {\n  if (!hint || hint.toLowerCase() === \"auto\") return monthTabs;\n  var exact = monthTabs.filter(function(t) { return t.name.toLowerCase() === hint.toLowerCase(); });\n  if (exact.length) {\n    return exact.concat(monthTabs.filter(function(t) { return t.name !== exact[0].name; }));\n  }\n  var parsed = parseMonthName_(hint);\n  if (!parsed) {\n    var dm = hint.match(/^(\\d{1,2})[-\\/](\\d{4})$/) || hint.match(/^(\\d{4})[-\\/](\\d{1,2})$/);\n    if (dm) {\n      var a = parseInt(dm[1], 10), b = parseInt(dm[2], 10);\n      parsed = a > 31 ? { year: a, month: b, sortKey: a * 100 + b } : { month: a, year: b, sortKey: b * 100 + a };\n    }\n  }\n  if (!parsed) return monthTabs;\n  return monthTabs.slice().sort(function(x, y) {\n    var dx = Math.abs(x.sortKey - parsed.sortKey);\n    var dy = Math.abs(y.sortKey - parsed.sortKey);\n    return dx - dy || (y.sortKey - x.sortKey);\n  });\n}\n\nfunction extractBlocksFromSheet_(sheet) {\n  var vals = sheet.getDataRange().getDisplayValues();\n  var hdrIdx = -1;\n  for (var i = 0; i < Math.min(vals.length, 15); i++) {\n    var r = vals[i].map(function(c) { return String(c || \"\").trim().toLowerCase(); });\n    var score = (r.indexOf(\"asin\") !== -1 ? 2 : 0) +\n                (r.indexOf(\"sku\") !== -1 || r.indexOf(\"amazon sku\") !== -1 ? 2 : 0) +\n                (r.some(function(x){ return x.indexOf(\"invoice cost\") !== -1; }) ? 2 : 0) +\n                (r.some(function(x){ return x.indexOf(\"sent qty\") !== -1 || x.indexOf(\"po qty\") !== -1; }) ? 2 : 0);\n    if (score >= 4) { hdrIdx = i; break; }\n  }\n  if (hdrIdx < 0) return { headers: [], blocks: [] };\n\n  var hdr = vals[hdrIdx].map(function(c) { return String(c || \"\").trim(); });\n  var low = hdr.map(function(c) { return c.toLowerCase(); });\n  var cAppt = low.findIndex(function(h) { return h === \"appointment id\" || h.indexOf(\"appt\") === 0; });\n  if (cAppt < 0) cAppt = 0; // Col A holds Appointment ID even when header cell is blank\n  var cStatus = low.indexOf(\"status\");\n  var cFc     = low.findIndex(function(h) { return h === \"fc\" || h.indexOf(\"fulfillment\") !== -1; });\n  var cPo     = low.findIndex(function(h) { return h === \"po\" || h === \"po name\" || h === \"po number\"; });\n  var cAsin   = low.indexOf(\"asin\");\n  var cSku    = low.findIndex(function(h) { return h === \"sku\" || h === \"amazon sku\"; });\n  var cTitle  = low.findIndex(function(h) { return h === \"title\" || h === \"item name\" || h === \"description\"; });\n\n  var blocks = [], cur = null;\n  for (var r = hdrIdx + 1; r < vals.length; r++) {\n    var row = vals[r];\n    var appt  = cAppt >= 0 ? String(row[cAppt] || \"\").trim() : \"\";\n    var po    = cPo >= 0 ? String(row[cPo] || \"\").trim() : \"\";\n    var asin  = cAsin >= 0 ? String(row[cAsin] || \"\").trim() : \"\";\n    var sku   = cSku >= 0 ? String(row[cSku] || \"\").trim() : \"\";\n    var title = cTitle >= 0 ? String(row[cTitle] || \"\").trim() : \"\";\n    var fc    = cFc >= 0 ? String(row[cFc] || \"\").trim() : \"\";\n    var st    = cStatus >= 0 ? String(row[cStatus] || \"\").trim() : \"\";\n\n    if (!appt && !po && !asin && !sku && !title) { cur = null; continue; }\n    if (po || appt) {\n      if (!cur || (po && cur.po && normKey_(po) !== normKey_(cur.po)) || (appt && cur.appt && normKey_(appt) !== normKey_(cur.appt))) {\n        cur = { po: po, appt: appt, fc: fc, status: st, rows: [] };\n        blocks.push(cur);\n      } else {\n        if (po && !cur.po) cur.po = po;\n        if (appt && !cur.appt) cur.appt = appt;\n        if (fc && !cur.fc) cur.fc = fc;\n        if (st && !cur.status) cur.status = st;\n      }\n    }\n    if (cur && (asin || sku || title)) {\n      var copy = row.slice();\n      if (cPo >= 0 && !copy[cPo] && cur.po) copy[cPo] = cur.po;\n      if (cAppt >= 0 && !copy[cAppt] && cur.appt) copy[cAppt] = cur.appt;\n      cur.rows.push(copy);\n    }\n  }\n  return { headers: hdr, blocks: blocks };\n}\n\nfunction jsonOut_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n";
+
+  const state = {
+    sheetUrl: localStorage.getItem(LS_URL_KEY) || "",
+    sheetName: "",
+    monthTabs: [],
+    allPoGroups: new Map(), // poName -> { poName, apptId, fc, status, items:[] }
+    selectedPo: "",
+    sheetSource: "",
+    dc: null,               // { meta, items, fileName }
+    audit: null,
+    filter: "all",
+    q: ""
+  };
+
+  // Sync live Google Sheet Web App URL via Firebase so all team users get it automatically
+  function initCloudUrlSync() {
+    try {
+      if (window.firebase && firebase.apps && firebase.apps.length) {
+        firebase.database().ref(FB_PATH).on("value", snap => {
+          const val = String(snap.val() || "").trim();
+          if (val && val !== state.sheetUrl) {
+            state.sheetUrl = val;
+            try { localStorage.setItem(LS_URL_KEY, val); } catch (e) {}
+            const inp = document.getElementById("amzUrlInput");
+            if (inp) inp.value = val;
+            pingSheetUrl(true);
+          }
+        });
+      }
+    } catch (e) {}
+  }
+
+  function saveUrlToCloud(url) {
+    try {
+      if (window.firebase && firebase.apps && firebase.apps.length) {
+        firebase.database().ref(FB_PATH).set(url).catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  const AMZ_STOP = new Set([
+    "ugaoo","for","with","and","the","of","in","to","a","an","plants","plant",
+    "home","garden","indoor","outdoor","live","all","pack","set","pcs","piece",
+    "pieces","color","colour","pot","pots","planter","planters"
+  ]);
+
+  function skuVariants(s) {
+    const raw = String(s || "").trim().toUpperCase();
+    const alnum = raw.replace(/[^A-Z0-9]/g, "");
+    const set = new Set();
+    if (alnum) set.add(alnum);
+    const noDashNum = raw.replace(/-\d+$/, "").replace(/[^A-Z0-9]/g, "");
+    if (noDashNum) set.add(noDashNum);
+    if (alnum.endsWith("GR") && alnum.length > 4) set.add(alnum.slice(0, -2));
+    if (alnum.startsWith("UG") && alnum.length > 4) set.add("NU" + alnum.slice(2));
+    if (alnum.startsWith("NU") && alnum.length > 4) set.add("UG" + alnum.slice(2));
+    [...set].forEach(v => set.add(v.replace(/O/g, "0")));
+    return set;
+  }
+
+  function normTokens(text) {
+    let t = String(text || "").toLowerCase();
+    t = t.replace(/sanke/g, "snake")
+         .replace(/teracotta/g, "terracotta")
+         .replace(/adaptor/g, "adapter")
+         .replace(/potting\s+soil/g, "garden soil mix")
+         .replace(/cow\s+dung\s+manure/g, "cow manure")
+         .replace(/litres|liter/g, "litre")
+         .replace(/\bgrm\b|\bgm\b/g, "g")
+         .replace(/(\d+)\s*(kg|g|ml|l|litre|inch|ft|m|meter|holes|cavities|layer)\b/g, "$1$2");
+    const m = t.match(/[a-z0-9]+/g) || [];
+    return new Set(m.filter(x => x.length > 1 && !AMZ_STOP.has(x)));
+  }
+
+  function extractMeasures(text) {
+    let t = String(text || "").toLowerCase()
+      .replace(/\bgrm\b|\bgm\b/g, "g")
+      .replace(/litres|litre|liter/g, "l")
+      .replace(/meter/g, "m");
+    const m = t.match(/\b\d+(?:\.\d+)?\s*(?:kg|g|ml|l|inch|ft|m)\b/g) || [];
+    return new Set(m.map(x => x.replace(/\s+/g, "")));
+  }
+
+  function normHsn(v) {
+    const d = digitsOnly(v);
+    if (!d) return "";
+    return d.length === 7 ? "0" + d : d;
+  }
+
+  // Extract "MM-YYYY" month hint from DC Date (e.g., "17-12-2026" -> "12-2026")
+  function monthHintFromDcDate(dStr) {
+    const m = String(dStr || "").match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
+    if (!m) return "auto";
+    let yr = parseInt(m[3], 10);
+    if (yr < 100) yr += 2000;
+    const mon = parseInt(m[2], 10);
+    if (mon >= 1 && mon <= 12) return `${mon}-${yr}`;
+    return "auto";
+  }
+
+  // ---- Ping live Google Sheet Web App URL
+  async function pingSheetUrl(silent) {
+    const bar = document.getElementById("amzConnBar");
+    const st = document.getElementById("amzConnText");
+    const mSel = document.getElementById("amzMonthSelect");
+    if (!state.sheetUrl) {
+      if (bar) bar.classList.remove("live");
+      if (st) st.innerHTML = `⚪ <b>Google Sheet Link Not Connected</b> — Setup par click karke 1 baar Apps Script URL save karein (ya neeche paste/Excel use karein).`;
+      return false;
+    }
+    if (st) st.textContent = "⏳ Connecting to Google Sheet...";
+    try {
+      const sep = state.sheetUrl.includes("?") ? "&" : "?";
+      const resp = await fetch(`${state.sheetUrl}${sep}action=ping`);
+      const data = await resp.json();
+      if (!data || !data.ok) throw new Error(data && data.error ? data.error : "Invalid response");
+      state.sheetName = data.sheetName || "Amazon Google Sheet";
+      state.monthTabs = Array.isArray(data.tabs) ? data.tabs : [];
+      if (bar) bar.classList.add("live");
+      if (st) st.innerHTML = `🟢 <b>Connected:</b> ${esc(state.sheetName)} · Auto-detected <b>${state.monthTabs.length} month tab(s)</b> (${esc(state.monthTabs.slice(0, 4).join(", "))}${state.monthTabs.length > 4 ? "…" : ""})`;
+      if (mSel) {
+        mSel.innerHTML = `<option value="auto">Auto-Detect Month</option>` +
+          state.monthTabs.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+      }
+      if (!silent && window.ugToast) ugToast(`🟢 Connected to ${state.sheetName}!`);
+      return true;
+    } catch (err) {
+      if (bar) bar.classList.remove("live");
+      if (st) st.innerHTML = `<span class="amz-diff-bad">⚠️ Sheet Link Error: ${esc(err.message)}</span>`;
+      return false;
+    }
+  }
+
+  // ---- Fetch PO / Appointment ID live from Google Sheet
+  async function fetchFromLiveSheet(query, monthHintOverride) {
+    const q = clean(query || "");
+    const st = document.getElementById("amzSheetStatus");
+    if (!state.sheetUrl) {
+      st.innerHTML = `<span class="amz-diff-warn">⚠️ Live Sheet URL connected nahi hai. Upar "⚙️ Sheet Link Setup" me URL save karein ya neeche Paste/Excel use karein.</span>`;
+      return false;
+    }
+    if (!q) {
+      st.innerHTML = `<span class="amz-diff-warn">PO Number ya Appointment ID enter karein.</span>`;
+      return false;
+    }
+    const selMonth = document.getElementById("amzMonthSelect") ? document.getElementById("amzMonthSelect").value : "auto";
+    const monthParam = (monthHintOverride && selMonth === "auto") ? monthHintOverride : selMonth;
+    st.innerHTML = `⏳ Fetching <b>${esc(q)}</b> from Google Sheet (${esc(monthParam === "auto" ? "Auto-Detect Month" : monthParam)})...`;
+    try {
+      const sep = state.sheetUrl.includes("?") ? "&" : "?";
+      const url = `${state.sheetUrl}${sep}action=fetch&q=${encodeURIComponent(q)}&month=${encodeURIComponent(monthParam)}`;
+      const resp = await fetch(url);
+      const data = await resp.json();
+      if (!data || !data.ok) {
+        st.innerHTML = `<span class="amz-diff-bad">❌ ${esc(data && data.error ? data.error : "Data nahi mila")}</span>`;
+        return false;
+      }
+      parseAmazonSheetGrid(data.rows, `Live Sheet [${data.tabName}]`);
+      refreshPoDropdown();
+      runAudit();
+      if (window.ugToast) ugToast(`✅ Fetched ${q} from "${data.tabName}" (${data.rows.length - 1} items)`);
+      return true;
+    } catch (err) {
+      st.innerHTML = `<span class="amz-diff-bad">❌ Fetch failed: ${esc(err.message)}</span>`;
+      return false;
+    }
+  }
+
+  // ---- Parse 2D array (from Live Sheet, Excel, CSV, or Paste) into PO groups
+  function parseAmazonSheetGrid(rows, sourceLabel) {
+    if (!rows || !rows.length) throw new Error("Sheet me koi data nahi mila.");
+
+    let hdrIdx = -1;
+    for (let i = 0; i < Math.min(rows.length, 15); i++) {
+      const r = (rows[i] || []).map(c => clean(String(c == null ? "" : c)).toLowerCase());
+      const score =
+        (r.some(x => x === "asin") ? 2 : 0) +
+        (r.some(x => x === "sku" || x === "amazon sku") ? 2 : 0) +
+        (r.some(x => x.includes("invoice cost")) ? 2 : 0) +
+        (r.some(x => x.includes("sent qty") || x.includes("po qty")) ? 2 : 0) +
+        (r.some(x => x === "gst" || x === "hsn" || x === "total") ? 1 : 0);
+      if (score >= 4) { hdrIdx = i; break; }
+    }
+
+    const col = {};
+    let startRow = 0;
+    if (hdrIdx >= 0) {
+      const hdr = rows[hdrIdx].map(c => clean(String(c == null ? "" : c)).toLowerCase());
+      const findCol = (preds) => hdr.findIndex(h => preds.some(p => typeof p === "string" ? h === p : p.test(h)));
+      col.appt   = findCol(["appointment id", /^appt/]);
+      if (col.appt < 0) col.appt = 0;
+      col.status = findCol(["status"]);
+      col.fc     = findCol(["fc", /fulfillment/]);
+      col.po     = findCol(["po", "po name", "po number", "po no"]);
+      col.asin   = findCol(["asin"]);
+      col.sku    = findCol(["amazon sku", "sku", "model number"]);
+      col.title  = findCol(["title", "item name", "description", "product name"]);
+      col.poQty  = findCol(["po qty", "quantity requested", "ordered qty"]);
+      col.sentQty= findCol(["sent qty", "dispatch qty", "dc qty", "qty"]);
+      col.cost   = findCol(["invoice cost", "basic rate", "unit cost", "rate", "cost"]);
+      col.mrp    = findCol(["mrp"]);
+      col.gst    = findCol(["gst", "gst%", "gst %", "tax", "tax %"]);
+      col.hsn    = findCol(["hsn", "hsn code"]);
+      col.total  = findCol(["total", "total amount", "line total"]);
+      startRow = hdrIdx + 1;
+    } else {
+      let asinCol = -1;
+      for (let i = 0; i < Math.min(rows.length, 10); i++) {
+        const r = rows[i] || [];
+        const idx = r.findIndex(c => /^B0[A-Z0-9]{8}$/i.test(clean(String(c == null ? "" : c))));
+        if (idx >= 0) { asinCol = idx; break; }
+      }
+      if (asinCol >= 0) {
+        col.po = asinCol - 1; col.asin = asinCol; col.sku = asinCol + 1; col.title = asinCol + 2;
+        col.poQty = asinCol + 3; col.sentQty = asinCol + 5; col.cost = asinCol + 7;
+        col.mrp = asinCol + 8; col.gst = asinCol + 9; col.hsn = asinCol + 10; col.total = asinCol + 11;
+        col.appt = asinCol >= 8 ? asinCol - 8 : -1; col.fc = asinCol >= 5 ? asinCol - 5 : -1;
+        startRow = 0;
+      } else {
+        throw new Error("Headers (ASIN, SKU, Title, Sent Qty, Invoice Cost, GST, HSN, Total) nahi mile.");
+      }
+    }
+
+    if (col.cost < 0 || (col.sku < 0 && col.title < 0)) {
+      throw new Error("Required columns (SKU/Title, Invoice Cost) sheet me nahi mile.");
+    }
+
+    const groups = new Map();
+    let curPo = "", curAppt = "", curFc = "", curStatus = "";
+    let autoBlock = 1;
+
+    for (let r = startRow; r < rows.length; r++) {
+      const row = rows[r] || [];
+      const get = (idx) => (idx >= 0 && idx < row.length && row[idx] != null) ? clean(String(row[idx])) : "";
+
+      const poVal = get(col.po);
+      const apptVal = get(col.appt);
+      const asin  = get(col.asin).toUpperCase();
+      const sku   = get(col.sku).toUpperCase();
+      const title = get(col.title);
+      const cost  = parseNum(get(col.cost));
+      const poQty = parseNum(get(col.poQty));
+      const sentQtyRaw = parseNum(get(col.sentQty));
+      const sentQty = sentQtyRaw != null ? sentQtyRaw : (poQty != null ? poQty : 0);
+      const mrp   = parseNum(get(col.mrp));
+      const gstRaw = parseNum(get(col.gst));
+      const gst   = gstRaw != null ? (gstRaw > 0 && gstRaw < 1 ? round2(gstRaw * 100) : gstRaw) : 0;
+      const hsn   = get(col.hsn);
+      const total = parseNum(get(col.total));
+
+      const isBlank = !poVal && !asin && !sku && !title && cost == null;
+      if (isBlank) { curPo = ""; curAppt = ""; curFc = ""; curStatus = ""; continue; }
+
+      if (poVal && !/^po(\s*name)?$/i.test(poVal)) {
+        curPo = poVal.toUpperCase();
+        curAppt = apptVal || curAppt;
+        curFc = get(col.fc) || curFc;
+        curStatus = get(col.status) || curStatus;
+      } else if (apptVal && !curAppt && /^\d{8,15}$/.test(apptVal.replace(/\D/g, ""))) {
+        curAppt = apptVal;
+      }
+
+      if (!sku && !asin && !title) continue;
+      if (/^(total|grand total|subtotal)$/i.test(title) || /^(total|grand total)$/i.test(sku)) continue;
+      if (cost == null && total == null) continue;
+
+      const poKey = curPo || `PO_BLOCK_${autoBlock}`;
+      if (!groups.has(poKey)) {
+        groups.set(poKey, { poName: poKey, apptId: curAppt, fc: curFc, status: curStatus, items: [] });
+        if (!curPo) autoBlock++;
+      }
+      groups.get(poKey).items.push({
+        rowNum: r + 1, poName: poKey, asin, sku, title,
+        poQty: poQty != null ? poQty : sentQty,
+        sentQty, cost: cost != null ? cost : 0, mrp: mrp != null ? mrp : null,
+        gst, hsnRaw: hsn, hsn: normHsn(hsn),
+        sheetTotal: total != null ? round2(total) : null
+      });
+    }
+
+    for (const [k, g] of groups.entries()) { if (!g.items.length) groups.delete(k); }
+    if (!groups.size) throw new Error("Koi valid Amazon PO item rows nahi mili.");
+
+    state.allPoGroups = groups;
+    state.sheetSource = sourceLabel;
+    autoSelectPo();
+  }
+
+  function autoSelectPo() {
+    const keys = [...state.allPoGroups.keys()];
+    if (!keys.length) { state.selectedPo = ""; return; }
+    const dcRef = state.dc ? normId(state.dc.meta.po_number_ref || "") : "";
+    if (dcRef) {
+      const hit = keys.find(k => {
+        const nk = normId(k);
+        return nk && (nk === dcRef || dcRef.includes(nk) || nk.includes(dcRef));
+      });
+      if (hit) { state.selectedPo = hit; return; }
+    }
+    if (!state.selectedPo || !state.allPoGroups.has(state.selectedPo)) {
+      state.selectedPo = keys[0];
+    }
+  }
+
+  // ---- Parse Delivery Challan PDF
+  async function parseAmazonDC(file) {
+    const { pages, text } = await readPdf(file);
+    if (docKind(text) === "po") throw new Error("Ye Delivery Challan nahi, PO PDF lagta hai. DC PDF upload karein.");
+    const meta = grabMeta(text, {
+      dc_number: /Challan No\.?\s*:\s*([^\n]+)/i,
+      dc_date: /\bDate\s*:\s*([0-9\-\/]+)/i,
+      po_number_ref: /(?:Amazon\s*Tez[_\-\s:]*|P\.O\.\s*Number\s*:?\s*|\bPO\s*(?:Number|No\.?|:-?)\s*:?\s*)([0-9A-Za-z]{6,16})/i
+    });
+    const cn = text.match(/Customer Name\s*:\s*([^\n]+)/i);
+    if (cn) meta.customer = clean(cn[1]);
+
+    const items = [];
+    for (const lines of pages) {
+      const rows = [];
+      for (const line of lines) {
+        const joined = line.items.map(i => i.text).join(" ").trim();
+        const m = joined.match(DC_LINE_RE);
+        if (m) {
+          const it = {
+            item_code: m[1].toUpperCase(),
+            desc: clean(joined.slice(m[1].length).split(m[2])[0]).replace(/^\d+\s+/, ""),
+            hsn_raw: m[2], hsn: normHsn(m[2]),
+            dc_rate: toFloat(m[3]), dc_qty: toFloat(m[4]), uom: m[5], dc_amount: toFloat(m[6])
+          };
+          const hsnTok = line.items.find(i => i.text.trim() === m[2]);
+          rows.push({ it, y: line.y, hsnX: hsnTok ? hsnTok.x : 1e9, extra: [] });
+          items.push(it);
+        }
+      }
+      if (rows.length) {
+        const top = Math.max(...rows.map(r => r.y)) + 16;
+        const bottom = Math.min(...rows.map(r => r.y)) - 16;
+        lines.forEach(line => {
+          if (line.y > top || line.y < bottom || rows.some(r => Math.abs(r.y - line.y) <= 2.5)) return;
+          const txt = line.items.map(i => i.text).join(" ").trim();
+          if (/^(Total\b|Amount in Words|Print Date|Group\s*\/)/i.test(txt)) return;
+          let best = null, bd = 1e9;
+          rows.forEach(r => { const d = Math.abs(r.y - line.y); if (d < bd) { bd = d; best = r; } });
+          const parts = line.items.filter(i => i.x > 80 && i.x < best.hsnX - 2 && !/^[\d.,]+$/.test(i.text.trim())).map(i => i.text);
+          if (parts.length && bd <= 16) best.extra.push({ y: line.y, t: parts.join(" ") });
+        });
+        rows.forEach(r => {
+          if (r.extra.length) {
+            r.extra.push({ y: r.y, t: r.it.desc });
+            r.it.descFull = clean(r.extra.filter(e => e.t).sort((p, q) => q.y - p.y).map(e => e.t).join(" "));
+          } else {
+            r.it.descFull = r.it.desc;
+          }
+        });
+      }
+    }
+    if (!items.length) throw new Error("Delivery Challan me item lines parse nahi hui.");
+    return { meta, items, fileName: file.name };
+  }
+
+  // ---- Core Audit Engine
+  function runAudit() {
+    const group = state.allPoGroups.get(state.selectedPo);
+    if (!group || !state.dc) { state.audit = null; renderAuditUI(); return; }
+
+    const xlItems = group.items;
+    const dcItems = state.dc.items;
+    const dcUsed = new Set();
+    const matchedMap = new Map();
+
+    // Pass 1A: Exact SKU + (Qty OR Rate match)
+    xlItems.forEach((xl, i) => {
+      if (!xl.sku) return;
+      for (let j = 0; j < dcItems.length; j++) {
+        if (dcUsed.has(j)) continue;
+        const dc = dcItems[j];
+        if (dc.item_code === xl.sku && (dc.dc_qty === xl.sentQty || Math.abs(dc.dc_rate - xl.cost) < 0.01)) {
+          dcUsed.add(j); matchedMap.set(i, { dcIdx: j, how: "SKU Exact", score: 1 }); break;
+        }
+      }
+    });
+
+    // Pass 1B: Normalized SKU + (Qty OR Rate match)
+    xlItems.forEach((xl, i) => {
+      if (matchedMap.has(i) || !xl.sku) return;
+      const v1 = skuVariants(xl.sku);
+      for (let j = 0; j < dcItems.length; j++) {
+        if (dcUsed.has(j)) continue;
+        const dc = dcItems[j];
+        const v2 = skuVariants(dc.item_code);
+        let shared = false; v1.forEach(k => { if (v2.has(k)) shared = true; });
+        if (shared && (dc.dc_qty === xl.sentQty || Math.abs(dc.dc_rate - xl.cost) < 0.01)) {
+          dcUsed.add(j); matchedMap.set(i, { dcIdx: j, how: "SKU Match", score: 0.98 }); break;
+        }
+      }
+    });
+
+    // Pass 1C: Exact SKU with description overlap
+    xlItems.forEach((xl, i) => {
+      if (matchedMap.has(i) || !xl.sku) return;
+      const t1 = normTokens(xl.title);
+      for (let j = 0; j < dcItems.length; j++) {
+        if (dcUsed.has(j)) continue;
+        const dc = dcItems[j];
+        if (dc.item_code === xl.sku) {
+          const t2 = normTokens(dc.descFull || dc.desc);
+          let inter = 0; t1.forEach(w => { if (t2.has(w)) inter++; });
+          if (inter > 0 || !t1.size || !t2.size) {
+            dcUsed.add(j); matchedMap.set(i, { dcIdx: j, how: "SKU Exact", score: 0.95 }); break;
+          }
+        }
+      }
+    });
+
+    // Pass 2: Secondary Description + Measure + Qty + Rate Global Best Match
+    const pairs = [];
+    xlItems.forEach((xl, i) => {
+      if (matchedMap.has(i)) return;
+      const t1 = normTokens(xl.title);
+      const m1 = extractMeasures(xl.title);
+      dcItems.forEach((dc, j) => {
+        if (dcUsed.has(j)) return;
+        const t2 = normTokens(dc.descFull || dc.desc);
+        const m2 = extractMeasures(dc.descFull || dc.desc);
+        let inter = 0; t1.forEach(w => { if (t2.has(w)) inter++; });
+        const overlap = inter / Math.max(1, Math.min(t1.size || 1, t2.size || 1));
+        let measBonus = 0;
+        if (m1.size && m2.size) {
+          let mHit = false; m1.forEach(x => { if (m2.has(x)) mHit = true; });
+          measBonus = mHit ? 0.25 : -0.35;
+        }
+        const qtyBonus = dc.dc_qty === xl.sentQty ? 0.40 : 0;
+        const rateDiff = Math.abs(dc.dc_rate - xl.cost);
+        const rateBonus = rateDiff < 0.01 ? 0.25 : (rateDiff <= Math.max(5, 0.05 * xl.cost) ? 0.12 : 0);
+        const score = overlap + measBonus + qtyBonus + rateBonus;
+        if (score >= 0.45 && (overlap > 0 || (qtyBonus > 0 && rateBonus > 0))) {
+          pairs.push({ score, i, j, overlap });
+        }
+      });
+    });
+    pairs.sort((a, b) => b.score - a.score);
+    pairs.forEach(p => {
+      if (matchedMap.has(p.i) || dcUsed.has(p.j)) return;
+      dcUsed.add(p.j);
+      matchedMap.set(p.i, { dcIdx: p.j, how: `Desc Match (${Math.round(p.overlap * 100)}%)`, score: p.score });
+    });
+
+    // HSN -> multiple GST slabs check
+    const hsnToGsts = new Map();
+    xlItems.forEach(xl => {
+      if (!xl.hsn) return;
+      if (!hsnToGsts.has(xl.hsn)) hsnToGsts.set(xl.hsn, new Set());
+      hsnToGsts.get(xl.hsn).add(xl.gst);
+    });
+    const hsnConflicts = new Set();
+    hsnToGsts.forEach((set, h) => { if (set.size > 1) hsnConflicts.add(h); });
+
+    const rows = [];
+    const gstSlabs = new Map();
+    let xlTaxableSum = 0, xlGstSum = 0, xlGrandSum = 0, xlCalcGrandSum = 0;
+    let predBaseSum = 0, predGstSum = 0, predGrandSum = 0;
+    let dcAmountSum = 0, xlSentQtySum = 0, xlPoQtySum = 0, dcQtySum = 0;
+    let rateErrCnt = 0, qtyErrCnt = 0, gstFormulaErrCnt = 0, shortShipCnt = 0, hsnWarnCnt = 0, unmatchedCnt = 0;
+    const alerts = [];
+
+    xlItems.forEach((xl, i) => {
+      const m = matchedMap.get(i);
+      const dc = m ? dcItems[m.dcIdx] : null;
+      const xlBase = round2(xl.sentQty * xl.cost);
+      const calcGst = round2(xlBase * (xl.gst / 100));
+      const calcTotal = round2(xlBase + calcGst);
+      const gstFormDiff = xl.sheetTotal != null ? round2(xl.sheetTotal - calcTotal) : 0;
+
+      // Predicted Invoice Value based on DC Qty × Sheet Basic Rate (Invoice Cost) + Sheet GST%
+      const effQty = dc ? dc.dc_qty : 0;
+      const predBase = round2(effQty * xl.cost);
+      const predGst = round2(predBase * (xl.gst / 100));
+      const predTotal = round2(predBase + predGst);
+
+      xlTaxableSum = round2(xlTaxableSum + xlBase);
+      xlGstSum = round2(xlGstSum + calcGst);
+      xlCalcGrandSum = round2(xlCalcGrandSum + calcTotal);
+      xlGrandSum = round2(xlGrandSum + (xl.sheetTotal != null ? xl.sheetTotal : calcTotal));
+      predBaseSum = round2(predBaseSum + predBase);
+      predGstSum = round2(predGstSum + predGst);
+      predGrandSum = round2(predGrandSum + predTotal);
+      xlSentQtySum += xl.sentQty;
+      xlPoQtySum += xl.poQty;
+
+      const slab = gstSlabs.get(xl.gst) || { gst: xl.gst, items: 0, qty: 0, taxable: 0, gstAmt: 0, total: 0 };
+      slab.items += 1; slab.qty += effQty;
+      slab.taxable = round2(slab.taxable + predBase);
+      slab.gstAmt = round2(slab.gstAmt + predGst);
+      slab.total = round2(slab.total + predTotal);
+      gstSlabs.set(xl.gst, slab);
+
+      const flags = [];
+      let sev = "ok";
+
+      if (!dc) {
+        unmatchedCnt++; sev = "err";
+        flags.push("DC me item nahi mila (Not Shipped / Unmatched)");
+      } else {
+        const dcAmt = round2(dc.dc_amount != null ? dc.dc_amount : dc.dc_qty * dc.dc_rate);
+        const rateDiff = round2(dc.dc_rate - xl.cost);
+        const qtyDiff = round2(dc.dc_qty - xl.sentQty);
+        const amtDiff = round2(dcAmt - predBase);
+        const amtDiffInclGst = round2(amtDiff * (1 + xl.gst / 100));
+
+        if (Math.abs(rateDiff) >= 0.01) {
+          rateErrCnt++; sev = "err";
+          flags.push(`Rate Error: Sheet ₹${xl.cost.toFixed(2)} vs DC ₹${dc.dc_rate.toFixed(2)} (${amtDiff > 0 ? "+" : ""}${fmtINR(amtDiff)} base / ${amtDiffInclGst > 0 ? "+" : ""}${fmtINR(amtDiffInclGst)} incl. ${xl.gst}% GST)`);
+          alerts.push(`Rate Error on ${xl.sku || xl.asin} (${(dc.descFull || xl.title).slice(0, 42)}): Sheet ₹${xl.cost.toFixed(2)} vs DC ₹${dc.dc_rate.toFixed(2)} × ${dc.dc_qty} = ${amtDiff > 0 ? "+" : ""}${fmtINR(amtDiff)} pre-tax (${amtDiffInclGst > 0 ? "+" : ""}${fmtINR(amtDiffInclGst)} incl. GST).`);
+        }
+        if (Math.abs(qtyDiff) >= 0.001) {
+          qtyErrCnt++; sev = "err";
+          flags.push(`DC Qty Diff: Sheet Sent ${fmtQty(xl.sentQty)} vs DC ${fmtQty(dc.dc_qty)}`);
+          alerts.push(`Qty Mismatch on ${xl.sku || xl.asin}: Sheet Sent Qty ${fmtQty(xl.sentQty)} vs DC Qty ${fmtQty(dc.dc_qty)}.`);
+        }
+        if (dc.hsn && xl.hsn && dc.hsn !== xl.hsn) {
+          hsnWarnCnt++; if (sev === "ok") sev = "warn";
+          flags.push(`HSN Mismatch: Sheet ${xl.hsnRaw || xl.hsn} vs DC ${dc.hsn_raw}`);
+        }
+      }
+
+      if (Math.abs(gstFormDiff) >= 0.05) {
+        gstFormulaErrCnt++; sev = "err";
+        flags.push(`Sheet Total/GST Error: Sheet ${fmtINR(xl.sheetTotal)} vs Calc ${fmtINR(calcTotal)} (Diff ${fmtINR(gstFormDiff)})`);
+        alerts.push(`GST/Total Formula Error on ${xl.sku || xl.asin}: Sheet Total ${fmtINR(xl.sheetTotal)} vs Expected ${fmtINR(calcTotal)}.`);
+      }
+
+      if (hsnConflicts.has(xl.hsn)) {
+        hsnWarnCnt++; if (sev === "ok") sev = "warn";
+        const slabsStr = [...hsnToGsts.get(xl.hsn)].sort((a, b) => a - b).map(x => x + "%").join(" & ");
+        flags.push(`HSN ${xl.hsn} has conflicting GST slabs (${slabsStr})`);
+      }
+
+      const shortQty = Math.max(0, round2(xl.poQty - effQty));
+      if (shortQty > 0 && dc) {
+        shortShipCnt++; if (sev === "ok") sev = "warn";
+        flags.push(`Short Shipped vs PO: ${fmtQty(shortQty)} pcs (PO ${fmtQty(xl.poQty)} → DC ${fmtQty(effQty)})`);
+      }
+
+      rows.push({
+        kind: "xl", sl: i + 1, xl, dc, how: m ? m.how : "Unmatched",
+        xlBase, predBase, predGst, predTotal, calcGst, calcTotal, gstFormDiff,
+        dcBase: dc ? round2(dc.dc_amount != null ? dc.dc_amount : dc.dc_qty * dc.dc_rate) : 0,
+        rateDiff: dc ? round2(dc.dc_rate - xl.cost) : null,
+        qtyDiff: dc ? round2(dc.dc_qty - xl.sentQty) : null,
+        amtDiff: dc ? round2((dc.dc_amount != null ? dc.dc_amount : dc.dc_qty * dc.dc_rate) - predBase) : -xlBase,
+        shortQty, sev, flags
+      });
+    });
+
+    dcItems.forEach((dc, j) => {
+      const amt = round2(dc.dc_amount != null ? dc.dc_amount : dc.dc_qty * dc.dc_rate);
+      dcAmountSum = round2(dcAmountSum + amt);
+      dcQtySum += dc.dc_qty || 0;
+      if (!dcUsed.has(j)) {
+        unmatchedCnt++;
+        alerts.push(`Extra item on DC not matched to Sheet: ${dc.item_code} (${dc.descFull || dc.desc}) — Qty ${dc.dc_qty}, Amt ${fmtINR(amt)}.`);
+        rows.push({
+          kind: "dcOnly", sl: rows.length + 1, xl: null, dc, how: "DC Extra",
+          xlBase: 0, predBase: 0, predGst: 0, predTotal: 0, calcGst: 0, calcTotal: 0, gstFormDiff: 0,
+          dcBase: amt, rateDiff: null, qtyDiff: dc.dc_qty, amtDiff: amt, shortQty: 0,
+          sev: "err", flags: ["Sheet me nahi mila (Extra on DC)"]
+        });
+      }
+    });
+
+    hsnConflicts.forEach(h => {
+      const slabsStr = [...hsnToGsts.get(h)].sort((a, b) => a - b).map(x => x + "%").join(" & ");
+      alerts.push(`GST Slab Conflict on HSN ${h}: same HSN has multiple GST rates (${slabsStr}) in Sheet.`);
+    });
+
+    const dcPoRef = normId(state.dc.meta.po_number_ref || "");
+    const selPoNorm = normId(state.selectedPo);
+    if (dcPoRef && selPoNorm && !selPoNorm.startsWith("POBLOCK") && dcPoRef !== selPoNorm && !dcPoRef.includes(selPoNorm) && !selPoNorm.includes(dcPoRef)) {
+      alerts.unshift(`PO Number Warning: Selected Sheet PO (${state.selectedPo}) aur DC Remarks PO (${state.dc.meta.po_number_ref}) alag hain.`);
+    }
+
+    state.audit = {
+      poName: state.selectedPo, group, rows,
+      gstSlabs: [...gstSlabs.values()].sort((a, b) => a.gst - b.gst),
+      totals: {
+        xlItems: xlItems.length, dcItems: dcItems.length, matched: matchedMap.size,
+        xlPoQtySum, xlSentQtySum, dcQtySum,
+        xlTaxableSum, predBaseSum, predGstSum, predGrandSum,
+        dcAmountSum, baseDiff: round2(dcAmountSum - predBaseSum),
+        xlGstSum, xlGrandSum, xlCalcGrandSum,
+        gstFormulaDiff: round2(xlGrandSum - xlCalcGrandSum),
+        rateErrCnt, qtyErrCnt, gstFormulaErrCnt, shortShipCnt, hsnWarnCnt, unmatchedCnt
+      },
+      alerts
+    };
+    renderAuditUI();
+  }
+
+  // ---- Build UI
+  function ensureUI() {
+    if (!document.getElementById("openAmzAuditBtn")) {
+      const tb = document.querySelector(".tb-r") || document.querySelector(".topbar-in");
+      if (tb) {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.id = "openAmzAuditBtn"; btn.className = "btn secondary";
+        btn.textContent = "🔍 Amazon Audit";
+        btn.title = "Amazon Now (Tez) Live Sheet Fetch + DC Amount & GST Audit";
+        btn.addEventListener("click", openDialog);
+        const openLog = document.getElementById("openLog");
+        if (openLog && openLog.parentElement === tb) tb.insertBefore(btn, openLog);
+        else tb.appendChild(btn);
+      }
+    }
+
+    if (!document.getElementById("navAmzAudit")) {
+      const nav = document.getElementById("ugSideNav");
+      if (nav) {
+        const nb = document.createElement("button");
+        nb.type = "button"; nb.className = "ug-nav-btn"; nb.id = "navAmzAudit";
+        nb.setAttribute("data-tip", "Amazon Live Audit");
+        nb.setAttribute("aria-label", "Amazon Live Audit");
+        nb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M8 11h6M11 8v6"/></svg>`;
+        nb.addEventListener("click", openDialog);
+        const sep = nav.querySelector(".ug-nav-sep");
+        if (sep) nav.insertBefore(nb, sep); else nav.appendChild(nb);
+      }
+    }
+
+    if (document.getElementById("amzAuditDialog")) return;
+    const dlg = document.createElement("dialog");
+    dlg.id = "amzAuditDialog";
+    dlg.setAttribute("aria-labelledby", "amzAuditTitle");
+    dlg.innerHTML = `
+      <div class="md-box">
+        <div class="md-head">
+          <div>
+            <h2 id="amzAuditTitle">🔍 Amazon Now (Tez) — Live Sheet Auto-Fetch &amp; DC Audit</h2>
+            <p class="md-stats" style="margin:2px 0 0;font-size:.82rem;">Bas DC PDF upload karein (ya PO / Appointment ID daalein) → Month auto-detect hokar Google Sheet se data fetch hoga aur Predicted Invoice Value + Errors highlight ho jayenge.</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn quiet sm" id="amzClearBtn">Clear</button>
+            <button type="button" class="btn quiet sm" id="amzCloseBtn">Close</button>
+          </div>
+        </div>
+
+        <div class="amz-conn-bar" id="amzConnBar">
+          <span id="amzConnText">Checking Google Sheet connection...</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn secondary sm" id="amzToggleSetupBtn">⚙️ Sheet Link Setup</button>
+          </div>
+        </div>
+
+        <div class="amz-setup-box" id="amzSetupBox" hidden>
+          <div class="amz-card-head">
+            <strong>🔗 Live Google Sheet Web App URL (One-Time Setup)</strong>
+            <button type="button" class="btn quiet sm" id="amzCopyScriptBtn">📋 Copy Apps Script Code</button>
+          </div>
+          <p style="margin:0;font-size:.8rem;color:var(--ink-2);">Apni <b>Ugaoo : Amazon Now (Tez)</b> Google Sheet me <b>Extensions → Apps Script</b> kholein, copied code paste karke <b>Deploy → Web app (Anyone)</b> karein, aur jo URL mile wo yahan paste karke Save kar dein (Admin save karega toh poori team ke liye auto-sync ho jayega).</p>
+          <div class="amz-setup-row">
+            <input id="amzUrlInput" type="url" placeholder="https://script.google.com/macros/s/...../exec" value="${esc(state.sheetUrl)}">
+            <button type="button" class="btn sm" id="amzSaveUrlBtn">Save &amp; Connect</button>
+          </div>
+        </div>
+
+        <div class="amz-inputs">
+          <div class="amz-card">
+            <div class="amz-card-head">
+              <strong>1. Upload Delivery Challan PDF (Auto-Triggers Fetch!)</strong>
+              <span id="amzDcBadge" class="slot-badge">Required</span>
+            </div>
+            <label class="slot" id="amzDcSlot" data-state="empty" style="margin:0;flex:1;display:flex;flex-direction:column;justify-content:center;">
+              <span class="slot-main" id="amzDcMain">Drop Delivery Challan PDF here or click to choose</span>
+              <span class="slot-sub" id="amzDcSub">DC upload karte hi Month + PO Number auto-detect hokar Google Sheet se data fetch ho jayega</span>
+              <input type="file" id="amzDcFile" accept=".pdf">
+            </label>
+          </div>
+
+          <div class="amz-card">
+            <div class="amz-card-head">
+              <strong>2. Google Sheet PO Data (Auto-Fetch by PO / Appointment ID)</strong>
+              <button type="button" class="linkbtn" id="amzToggleFallbackBtn" style="font-size:.78rem;">Paste / Excel Fallback ▾</button>
+            </div>
+            <div class="amz-fetch-bar">
+              <input id="amzLookupInput" type="text" placeholder="PO Number (e.g. 8TQIE4XK) ya Appointment ID (e.g. 104885074986)">
+              <select id="amzMonthSelect" class="amz-select" title="Month Tab">
+                <option value="auto">Auto-Detect Month</option>
+              </select>
+              <button type="button" class="btn sm" id="amzFetchBtn">⚡ Fetch Live</button>
+            </div>
+            <div class="amz-row-flex">
+              <span id="amzSheetStatus" style="font-size:.8rem;color:var(--ink-2);">DC upload karein ya PO / Appointment ID daal kar Fetch dabayein...</span>
+              <div id="amzPoPickWrap" hidden style="display:flex;align-items:center;gap:6px;">
+                <label for="amzPoSelect" style="font-size:.78rem;font-weight:700;color:var(--ink-2);">PO:</label>
+                <select id="amzPoSelect" class="amz-select"></select>
+              </div>
+            </div>
+            <div id="amzFallbackWrap" hidden style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px dashed var(--rule-strong);">
+              <div class="amz-row-flex">
+                <span style="font-size:.77rem;color:var(--ink-3);">Offline fallback: Google Sheet se copy-paste karein ya Excel upload karein</span>
+                <input type="file" id="amzSheetFile" accept=".xlsx,.xls,.csv" hidden>
+                <button type="button" class="btn secondary sm" id="amzSheetFileBtn">📂 Upload Excel / CSV</button>
+              </div>
+              <textarea id="amzPasteArea" class="amz-paste" placeholder="Ctrl+V Google Sheet rows here..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="amzResultsArea" hidden style="display:flex;flex-direction:column;gap:12px;">
+          <div class="amz-kpis" id="amzKpis"></div>
+          <div class="amz-alert-box" id="amzAlertBox" hidden></div>
+
+          <div class="amz-gst-wrap">
+            <table style="width:100%;">
+              <thead>
+                <tr>
+                  <th>GST Slab</th>
+                  <th class="num">Line Items</th>
+                  <th class="num">DC Qty</th>
+                  <th class="num">Taxable Value (Excl. GST)</th>
+                  <th class="num">GST Amount</th>
+                  <th class="num">Predicted Value (Incl. GST)</th>
+                </tr>
+              </thead>
+              <tbody id="amzGstTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="log-tools">
+            <div class="tool-left">
+              <div class="chips" id="amzFilterChips" role="group" aria-label="Filter audit rows">
+                <button type="button" class="chip" data-af="all" aria-pressed="true">All</button>
+                <button type="button" class="chip" data-af="err" aria-pressed="false">Errors Only</button>
+                <button type="button" class="chip" data-af="warn" aria-pressed="false">Warnings / Short</button>
+                <button type="button" class="chip" data-af="ok" aria-pressed="false">Matched OK</button>
+              </div>
+              <input type="search" id="amzSearch" placeholder="Search SKU, ASIN, Item, HSN...">
+            </div>
+            <div class="actions">
+              <button type="button" class="btn quiet sm" id="amzCopyWaBtn">💬 Copy Error Summary</button>
+              <button type="button" class="btn sm" id="amzExportXlsxBtn">📥 Download Audit Excel</button>
+            </div>
+          </div>
+
+          <div class="amz-table-wrap">
+            <table id="amzAuditTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Sheet SKU / ASIN</th>
+                  <th>DC SKU &amp; Match</th>
+                  <th>Item Description</th>
+                  <th class="num">PO / Sent Qty</th>
+                  <th class="num">DC Qty</th>
+                  <th class="num">Sheet Rate</th>
+                  <th class="num">DC Rate</th>
+                  <th class="num">Base Diff</th>
+                  <th class="num">GST %</th>
+                  <th>HSN (Sheet / DC)</th>
+                  <th class="num">Predicted Total</th>
+                  <th>Audit Status &amp; Issues</th>
+                </tr>
+              </thead>
+              <tbody id="amzAuditTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(dlg);
+
+    // Wire events
+    document.getElementById("amzCloseBtn").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+
+    document.getElementById("amzToggleSetupBtn").addEventListener("click", () => {
+      const box = document.getElementById("amzSetupBox");
+      box.hidden = !box.hidden;
+    });
+    document.getElementById("amzToggleFallbackBtn").addEventListener("click", () => {
+      const fb = document.getElementById("amzFallbackWrap");
+      fb.hidden = !fb.hidden;
+    });
+    document.getElementById("amzCopyScriptBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText(APPS_SCRIPT_TEMPLATE).then(() => {
+        if (window.ugToast) ugToast("📋 Apps Script code copied! Paste in Google Sheet → Extensions → Apps Script.");
+      });
+    });
+    document.getElementById("amzSaveUrlBtn").addEventListener("click", async () => {
+      const url = clean(document.getElementById("amzUrlInput").value);
+      if (!url || !/^https:\/\/script\.google\.com\//i.test(url)) {
+        if (window.ugToast) ugToast("⚠️ Valid Apps Script Web App URL (https://script.google.com/...) paste karein.", "err");
+        return;
+      }
+      state.sheetUrl = url;
+      try { localStorage.setItem(LS_URL_KEY, url); } catch (e) {}
+      saveUrlToCloud(url);
+      const ok = await pingSheetUrl(false);
+      if (ok) document.getElementById("amzSetupBox").hidden = true;
+    });
+
+    document.getElementById("amzFetchBtn").addEventListener("click", () => {
+      fetchFromLiveSheet(document.getElementById("amzLookupInput").value);
+    });
+    document.getElementById("amzLookupInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); fetchFromLiveSheet(e.target.value); }
+    });
+
+    document.getElementById("amzClearBtn").addEventListener("click", () => {
+      state.allPoGroups.clear(); state.selectedPo = ""; state.sheetSource = "";
+      state.dc = null; state.audit = null; state.filter = "all"; state.q = "";
+      document.getElementById("amzPasteArea").value = "";
+      document.getElementById("amzLookupInput").value = "";
+      document.getElementById("amzSheetStatus").textContent = "DC upload karein ya PO / Appointment ID daal kar Fetch dabayein...";
+      document.getElementById("amzPoPickWrap").hidden = true;
+      document.getElementById("amzDcSlot").dataset.state = "empty";
+      document.getElementById("amzDcBadge").textContent = "Required";
+      document.getElementById("amzDcMain").textContent = "Drop Delivery Challan PDF here or click to choose";
+      document.getElementById("amzDcSub").textContent = "DC upload karte hi Month + PO Number auto-detect hokar Google Sheet se data fetch ho jayega";
+      document.getElementById("amzResultsArea").hidden = true;
+    });
+
+    // Offline paste fallback
+    const pasteEl = document.getElementById("amzPasteArea");
+    let pasteTimer = null;
+    pasteEl.addEventListener("input", () => {
+      clearTimeout(pasteTimer);
+      pasteTimer = setTimeout(() => {
+        const raw = pasteEl.value.trim();
+        if (!raw) return;
+        try {
+          parseAmazonSheetGrid(raw.split(/\r?\n/).map(l => l.split("\t")), "Google Sheet Paste");
+          refreshPoDropdown(); runAudit();
+        } catch (err) {
+          document.getElementById("amzSheetStatus").innerHTML = `<span class="amz-diff-bad">${esc(err.message)}</span>`;
+        }
+      }, 180);
+    });
+
+    // Offline Excel upload fallback
+    document.getElementById("amzSheetFileBtn").addEventListener("click", () => document.getElementById("amzSheetFile").click());
+    document.getElementById("amzSheetFile").addEventListener("change", async e => {
+      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+      try {
+        const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+        parseAmazonSheetGrid(rows, f.name);
+        refreshPoDropdown(); runAudit();
+        if (window.ugToast) ugToast(`✅ Loaded ${f.name} (${state.allPoGroups.size} PO block${state.allPoGroups.size > 1 ? "s" : ""})`);
+      } catch (err) {
+        document.getElementById("amzSheetStatus").innerHTML = `<span class="amz-diff-bad">${esc(err.message)}</span>`;
+      }
+    });
+
+    document.getElementById("amzPoSelect").addEventListener("change", e => {
+      state.selectedPo = e.target.value; runAudit();
+    });
+
+    // DC PDF upload -> Auto-detect Month & PO Ref -> Auto-Fetch from Live Google Sheet!
+    const dcSlot = document.getElementById("amzDcSlot");
+    const dcInp = document.getElementById("amzDcFile");
+    async function loadDcFile(f) {
+      if (!f) return;
+      dcSlot.dataset.state = "loading";
+      document.getElementById("amzDcBadge").textContent = "Reading...";
+      try {
+        state.dc = await parseAmazonDC(f);
+        dcSlot.dataset.state = "ok";
+        document.getElementById("amzDcBadge").textContent = "Loaded";
+        document.getElementById("amzDcMain").textContent = `${state.dc.meta.dc_number || f.name}`;
+        document.getElementById("amzDcSub").textContent = `${state.dc.items.length} items · PO Ref: ${state.dc.meta.po_number_ref || "—"} · Date: ${state.dc.meta.dc_date || "—"}`;
+
+        const poRef = state.dc.meta.po_number_ref || "";
+        const mHint = monthHintFromDcDate(state.dc.meta.dc_date);
+        if (poRef) document.getElementById("amzLookupInput").value = poRef;
+
+        // If Sheet URL is connected and we don't already have this PO loaded, AUTO-FETCH!
+        const alreadyHasPo = poRef && [...state.allPoGroups.keys()].some(k => normId(k) === normId(poRef));
+        if (state.sheetUrl && poRef && !alreadyHasPo) {
+          await fetchFromLiveSheet(poRef, mHint);
+        } else {
+          autoSelectPo(); refreshPoDropdown(); runAudit();
+        }
+      } catch (err) {
+        state.dc = null;
+        dcSlot.dataset.state = "error";
+        document.getElementById("amzDcBadge").textContent = "Error";
+        document.getElementById("amzDcSub").textContent = err.message;
+      }
+    }
+    dcInp.addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; loadDcFile(f); });
+    dcSlot.addEventListener("dragover", e => { e.preventDefault(); dcSlot.classList.add("drag"); });
+    dcSlot.addEventListener("dragleave", () => dcSlot.classList.remove("drag"));
+    dcSlot.addEventListener("drop", e => { e.preventDefault(); dcSlot.classList.remove("drag"); loadDcFile(e.dataTransfer.files[0]); });
+
+    document.getElementById("amzFilterChips").addEventListener("click", e => {
+      const c = e.target.closest("[data-af]"); if (!c) return;
+      state.filter = c.dataset.af;
+      document.querySelectorAll("#amzFilterChips [data-af]").forEach(b => b.setAttribute("aria-pressed", String(b === c)));
+      renderAuditTableOnly();
+    });
+    document.getElementById("amzSearch").addEventListener("input", e => {
+      state.q = e.target.value.trim().toLowerCase(); renderAuditTableOnly();
+    });
+
+    document.getElementById("amzCopyWaBtn").addEventListener("click", () => {
+      if (!state.audit) return;
+      const a = state.audit, t = a.totals;
+      const lines = [
+        `*UGAOO Amazon PO vs DC Audit*`,
+        `PO: ${a.poName}${a.group.apptId ? ` | Appt: ${a.group.apptId}` : ""} | DC: ${state.dc.meta.dc_number || "—"}`,
+        `Matched: ${t.matched}/${t.xlItems} items | Sent Qty: ${fmtQty(t.xlSentQtySum)} vs DC Qty: ${fmtQty(t.dcQtySum)}`,
+        `Predicted Invoice Value (Incl. GST): ${fmtINR(t.predGrandSum)} (Taxable: ${fmtINR(t.predBaseSum)} + GST: ${fmtINR(t.predGstSum)})`,
+        `DC Base Total: ${fmtINR(t.dcAmountSum)} | Base Diff: ${fmtINR(t.baseDiff)}`,
+        ``,
+        a.alerts.length ? `*Issues Found (${a.alerts.length}):*\n` + a.alerts.map((x, idx) => `${idx + 1}. ${x}`).join("\n") : `✅ Zero Amount or GST Formula Errors!`
+      ];
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        if (window.ugToast) ugToast("💬 Audit summary copied for WhatsApp!");
+      });
+    });
+
+    document.getElementById("amzExportXlsxBtn").addEventListener("click", () => {
+      if (!state.audit) return;
+      const a = state.audit, t = a.totals;
+      const wb = XLSX.utils.book_new();
+      const sumRows = [
+        ["Metric", "Value"],
+        ["PO Number", a.poName],
+        ["Appointment ID", a.group.apptId || ""],
+        ["FC", a.group.fc || ""],
+        ["DC Number", state.dc.meta.dc_number || ""],
+        ["DC Date", state.dc.meta.dc_date || ""],
+        ["Source", state.sheetSource],
+        ["Matched Items", `${t.matched} / ${t.xlItems}`],
+        ["PO Qty", t.xlPoQtySum],
+        ["Sheet Sent Qty", t.xlSentQtySum],
+        ["DC Qty", t.dcQtySum],
+        ["Predicted Taxable Value (Excl. GST)", t.predBaseSum],
+        ["Predicted GST Amount", t.predGstSum],
+        ["Predicted Invoice Value (Incl. GST)", t.predGrandSum],
+        ["DC Amount (Excl. GST)", t.dcAmountSum],
+        ["Base Amount Difference (DC - Predicted)", t.baseDiff],
+        ["Rate Errors", t.rateErrCnt],
+        ["Qty Errors", t.qtyErrCnt],
+        ["GST Formula Errors", t.gstFormulaErrCnt],
+        ["Short Shipped Items", t.shortShipCnt],
+        ["HSN / GST Warnings", t.hsnWarnCnt]
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sumRows), "Audit Summary");
+
+      const lineRows = [[
+        "#", "Sheet SKU", "ASIN", "DC SKU", "Match Type", "Item Description",
+        "PO Qty", "Sent Qty", "DC Qty", "Short Qty", "Sheet Rate", "DC Rate",
+        "Rate Diff", "Predicted Base", "DC Amount", "Base Diff", "GST %",
+        "Predicted GST", "Predicted Total", "Sheet Total", "Total Diff", "Sheet HSN", "DC HSN", "Status", "Issues"
+      ]].concat(a.rows.map(r => [
+        r.sl, r.xl ? r.xl.sku : "", r.xl ? r.xl.asin : "", r.dc ? r.dc.item_code : "",
+        r.how, r.xl ? r.xl.title : (r.dc ? (r.dc.descFull || r.dc.desc) : ""),
+        r.xl ? r.xl.poQty : "", r.xl ? r.xl.sentQty : "", r.dc ? r.dc.dc_qty : 0, r.shortQty,
+        r.xl ? r.xl.cost : "", r.dc ? r.dc.dc_rate : "", r.rateDiff != null ? r.rateDiff : "",
+        r.predBase, r.dcBase, r.amtDiff, r.xl ? r.xl.gst : "",
+        r.predGst, r.predTotal, r.xl && r.xl.sheetTotal != null ? r.xl.sheetTotal : "",
+        r.gstFormDiff, r.xl ? (r.xl.hsnRaw || r.xl.hsn) : "", r.dc ? r.dc.hsn_raw : "",
+        r.sev.toUpperCase(), r.flags.join(" | ")
+      ]));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lineRows), "Line-by-Line Audit");
+
+      const gstRows = [["GST %", "Items", "DC Qty", "Taxable Value", "GST Amount", "Predicted Total Incl. GST"]]
+        .concat(a.gstSlabs.map(s => [s.gst + "%", s.items, s.qty, s.taxable, s.gstAmt, s.total]));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(gstRows), "GST Slab Summary");
+
+      XLSX.writeFile(wb, `Amazon_Audit_${a.poName || "PO"}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    });
+
+    pingSheetUrl(true);
+    initCloudUrlSync();
+  }
+
+  function refreshPoDropdown() {
+    const keys = [...state.allPoGroups.keys()];
+    const st = document.getElementById("amzSheetStatus");
+    const wrap = document.getElementById("amzPoPickWrap");
+    const sel = document.getElementById("amzPoSelect");
+    if (!keys.length) { wrap.hidden = true; return; }
+    const grp = state.allPoGroups.get(state.selectedPo);
+    st.innerHTML = `<span class="amz-diff-ok">✅ ${esc(state.sheetSource)}</span> · PO: <b>${esc(state.selectedPo)}</b>${grp && grp.apptId ? ` · Appt: <b>${esc(grp.apptId)}</b>` : ""} (${grp ? grp.items.length : 0} items)`;
+    sel.innerHTML = keys.map(k => `<option value="${esc(k)}" ${k === state.selectedPo ? "selected" : ""}>${esc(k)} (${state.allPoGroups.get(k).items.length} items)</option>`).join("");
+    wrap.hidden = keys.length <= 1;
+  }
+
+  function renderAuditUI() {
+    const area = document.getElementById("amzResultsArea");
+    if (!state.audit) { area.hidden = true; return; }
+    area.hidden = false;
+    const a = state.audit, t = a.totals;
+
+    const diffCls = Math.abs(t.baseDiff) >= 0.01 ? "bad" : "ok";
+    const errTotal = t.rateErrCnt + t.qtyErrCnt + t.gstFormulaErrCnt + t.unmatchedCnt;
+    document.getElementById("amzKpis").innerHTML = `
+      <div class="amz-kpi ok">
+        <small>Predicted Invoice Value (Incl. GST)</small>
+        <b>${fmtINR(t.predGrandSum)}</b>
+        <span>Taxable: ${fmtINR(t.predBaseSum)} + GST: ${fmtINR(t.predGstSum)}</span>
+      </div>
+      <div class="amz-kpi ${diffCls}">
+        <small>Base Amount Diff (DC − Predicted)</small>
+        <b>${t.baseDiff > 0 ? "+" : ""}${fmtINR(t.baseDiff)}</b>
+        <span>Predicted ${fmtINR(t.predBaseSum)} vs DC ${fmtINR(t.dcAmountSum)}</span>
+      </div>
+      <div class="amz-kpi ${t.matched === t.xlItems && t.dcItems === t.matched ? "ok" : "warn"}">
+        <small>Items &amp; Qty Reconciled</small>
+        <b>${t.matched} / ${t.xlItems}</b>
+        <span>PO ${fmtQty(t.xlPoQtySum)} · Sent ${fmtQty(t.xlSentQtySum)} · DC ${fmtQty(t.dcQtySum)}</span>
+      </div>
+      <div class="amz-kpi ${errTotal > 0 ? "bad" : (t.hsnWarnCnt + t.shortShipCnt > 0 ? "warn" : "ok")}">
+        <small>Errors &amp; Warnings</small>
+        <b>${errTotal} Err · ${t.hsnWarnCnt + t.shortShipCnt} Warn</b>
+        <span>Rate: ${t.rateErrCnt} · Qty: ${t.qtyErrCnt} · Short: ${t.shortShipCnt} · HSN: ${t.hsnWarnCnt}</span>
+      </div>
+    `;
+
+    const ab = document.getElementById("amzAlertBox");
+    ab.hidden = false;
+    if (errTotal > 0) {
+      ab.className = "amz-alert-box bad";
+      ab.innerHTML = `<strong>🚨 ${errTotal} Error(s) Found — Fix Before Billing:</strong><ul>${a.alerts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    } else if (a.alerts.length) {
+      ab.className = "amz-alert-box warn";
+      ab.innerHTML = `<strong>⚠️ Amount &amp; Qty Exact Match, but ${a.alerts.length} Warning(s):</strong><ul>${a.alerts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    } else {
+      ab.className = "amz-alert-box ok";
+      ab.innerHTML = `<strong>✅ 100% Clean Audit:</strong> Sabhi ${t.xlItems} items ka Amount, Rate, Qty, GST formula aur HSN perfectly match kar raha hai!`;
+    }
+
+    document.getElementById("amzGstTbody").innerHTML = a.gstSlabs.map(s => `
+      <tr>
+        <td class="strong">${s.gst}% GST</td>
+        <td class="num">${s.items}</td>
+        <td class="num">${fmtQty(s.qty)}</td>
+        <td class="num">${fmtINR(s.taxable)}</td>
+        <td class="num">${fmtINR(s.gstAmt)}</td>
+        <td class="num strong">${fmtINR(s.total)}</td>
+      </tr>
+    `).join("") + `
+      <tr style="background:var(--sunken);font-weight:700;">
+        <td>Total</td>
+        <td class="num">${t.xlItems}</td>
+        <td class="num">${fmtQty(t.dcQtySum)}</td>
+        <td class="num">${fmtINR(t.predBaseSum)}</td>
+        <td class="num">${fmtINR(t.predGstSum)}</td>
+        <td class="num">${fmtINR(t.predGrandSum)}</td>
+      </tr>
+    `;
+
+    const cErr = a.rows.filter(r => r.sev === "err").length;
+    const cWarn = a.rows.filter(r => r.sev === "warn").length;
+    const cOk = a.rows.filter(r => r.sev === "ok").length;
+    const chips = document.querySelectorAll("#amzFilterChips [data-af]");
+    if (chips.length === 4) {
+      chips[0].textContent = `All (${a.rows.length})`;
+      chips[1].textContent = `Errors (${cErr})`;
+      chips[2].textContent = `Warnings / Short (${cWarn})`;
+      chips[3].textContent = `OK (${cOk})`;
+    }
+
+    renderAuditTableOnly();
+  }
+
+  function renderAuditTableOnly() {
+    if (!state.audit) return;
+    const tb = document.getElementById("amzAuditTbody");
+    const vis = state.audit.rows.filter(r => {
+      if (state.filter !== "all" && r.sev !== state.filter) return false;
+      if (state.q) {
+        const hay = `${r.xl ? r.xl.sku + " " + r.xl.asin + " " + r.xl.title + " " + r.xl.hsn : ""} ${r.dc ? r.dc.item_code + " " + (r.dc.descFull || r.dc.desc) + " " + r.dc.hsn_raw : ""} ${r.flags.join(" ")}`.toLowerCase();
+        if (!hay.includes(state.q)) return false;
+      }
+      return true;
+    });
+
+    tb.innerHTML = vis.length ? vis.map(r => {
+      const cls = r.sev === "err" ? "amz-err" : (r.sev === "warn" ? "amz-warn" : "");
+      const pill = r.sev === "err" ? `<span class="pill review">Error</span>` : (r.sev === "warn" ? `<span class="pill warn">Warning</span>` : `<span class="pill ok">OK</span>`);
+      const hsnDiff = r.xl && r.dc && r.xl.hsn && r.dc.hsn && r.xl.hsn !== r.dc.hsn;
+      return `<tr class="${cls}">
+        <td>${r.sl}</td>
+        <td><span class="sku">${esc(r.xl ? r.xl.sku : "—")}</span><span class="amz-sub">${esc(r.xl ? r.xl.asin : "")}</span></td>
+        <td><span class="sku">${esc(r.dc ? r.dc.item_code : "—")}</span><span class="amz-sub">${esc(r.how)}</span></td>
+        <td>${esc(r.xl ? r.xl.title.slice(0, 58) : (r.dc ? (r.dc.descFull || r.dc.desc).slice(0, 58) : ""))}${r.dc && r.xl ? `<span class="amz-sub">DC: ${esc((r.dc.descFull || r.dc.desc).slice(0, 50))}</span>` : ""}</td>
+        <td class="num">${r.xl ? `${fmtQty(r.xl.poQty)} / <b>${fmtQty(r.xl.sentQty)}</b>` : "—"}</td>
+        <td class="num ${r.qtyDiff && Math.abs(r.qtyDiff) >= 0.001 ? "amz-diff-bad" : ""}">${r.dc ? fmtQty(r.dc.dc_qty) : "0"}</td>
+        <td class="num">${r.xl ? fmtINR(r.xl.cost) : "—"}</td>
+        <td class="num ${r.rateDiff && Math.abs(r.rateDiff) >= 0.01 ? "amz-diff-bad" : ""}">${r.dc ? fmtINR(r.dc.dc_rate) : "—"}</td>
+        <td class="num ${Math.abs(r.amtDiff) >= 0.01 ? "amz-diff-bad" : "amz-diff-ok"}">${r.amtDiff > 0 ? "+" : ""}${fmtINR(r.amtDiff)}</td>
+        <td class="num">${r.xl ? r.xl.gst + "%" : "—"}</td>
+        <td class="${hsnDiff ? "amz-diff-warn" : ""}">${esc(r.xl ? (r.xl.hsnRaw || r.xl.hsn) : "—")}${r.dc ? `<span class="amz-sub">DC: ${esc(r.dc.hsn_raw)}</span>` : ""}</td>
+        <td class="num ${Math.abs(r.gstFormDiff) >= 0.05 ? "amz-diff-bad" : ""}">${fmtINR(r.predTotal)}</td>
+        <td>${pill}${r.flags.length ? `<div class="amz-sub" style="margin-top:3px;color:var(--ink);">${r.flags.map(esc).join("<br>")}</div>` : ""}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="13" class="no-rows">Is filter me koi row nahi hai.</td></tr>`;
+  }
+
+  function openDialog() {
+    ensureUI();
+    const dlg = document.getElementById("amzAuditDialog");
+    if (dlg && !dlg.open) dlg.showModal();
+  }
+
+  ensureUI();
+})();
+</script>
+
 </body>
 </html>
