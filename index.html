@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://script.google.com https://script.googleusercontent.com https://cdnjs.cloudflare.com https://www.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>UGAOO · Invoice Value Predictor Pro</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -346,6 +348,25 @@ body.no-edit-log #logClear,
 body.no-edit-log .edit-btn,
 body.no-edit-log .del-btn,
 body.no-edit-log .ivp-add-rec-btn { display: none !important; }
+
+  /* Security + Amazon Audit Permission Enforcement */
+body.no-export-data #amzExportXlsxBtn,
+body.no-export-data #amzCopyWaBtn,
+body.no-export-data #amzLogExportBtn,
+body.no-export-data #pushGsheetBtn,
+body.no-export-data #bulkExportBtn { display: none !important; }
+body.no-view-log #amzOpenLogBtn { display: none !important; }
+body.no-edit-log #amzSaveLogBtn,
+body.no-edit-log #amzLogTable .edit-btn,
+body.no-edit-log #amzLogTable .del-btn { display: none !important; }
+body.role-user #amzToggleSetupBtn,
+body.role-user #amzSetupBox,
+body.role-user #admSaveGsheetBtn { display: none !important; }
+.act-tag.security { background: var(--bad-soft); color: var(--bad-ink); border: 1px solid rgba(220,38,38,.25); }
+.adm-def-warn {
+  background: var(--bad-soft); color: var(--bad-ink); border: 1.5px solid var(--bad);
+  border-radius: 10px; padding: 9px 12px; font-size: .83rem; font-weight: 600;
+}
 
 /* Login Overlay */
 #authOverlay {
@@ -1129,6 +1150,37 @@ body.auth-locked .ug-footer { display: none !important; }
   font: inherit; font-size: .84rem; padding: 6px 10px; border-radius: 8px;
   border: 1px solid var(--rule-strong); background: var(--surface-solid); color: var(--ink);
 }
+
+.amz-party-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px 14px;
+  background: var(--surface-solid); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 10px 14px; font-size: .81rem;
+}
+.amz-party-strip small { display: block; font-size: .7rem; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
+.amz-party-strip b { color: var(--ink); word-break: break-word; }
+.amz-save-bar {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end;
+  background: var(--sunken); border: 1px solid var(--rule-strong); border-radius: 12px; padding: 10px 14px;
+}
+.amz-save-bar .field { display: flex; flex-direction: column; gap: 3px; flex: 1 1 150px; }
+.amz-save-bar label { font-size: .74rem; font-weight: 700; color: var(--ink-2); }
+.amz-save-bar input { font: inherit; font-size: .85rem; padding: 6px 9px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--surface-solid); color: var(--ink); }
+.amz-col-wrap { position: relative; display: inline-block; }
+.amz-col-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 50;
+  min-width: 225px; max-height: 310px; overflow: auto;
+  background: var(--surface-solid); border: 1px solid var(--rule-strong);
+  border-radius: 12px; padding: 8px 10px; box-shadow: 0 14px 32px -10px rgba(0,0,0,.3);
+}
+.amz-col-menu label { display: flex; align-items: center; gap: 8px; padding: 5px 6px; font-size: .82rem; border-radius: 6px; cursor: pointer; user-select: none; }
+.amz-col-menu label:hover { background: var(--accent-soft); }
+#amzLogDialog { width: min(1420px, calc(100vw - 16px)); height: calc(100vh - 16px); max-height: none; padding: 0; }
+#amzLogDialog[open] { display: flex; }
+#amzLogDialog .md-box { flex: 1; min-height: 0; max-height: none; width: 100%; padding: 14px 18px; gap: 10px; }
+#amzLogDialog .md-table { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; }
+#amzLogTable td, #amzLogTable th { padding: 7px 8px; font-size: .82rem; white-space: nowrap; }
+#amzLogTable tr.editing input { width: 100%; min-width: 82px; padding: 4px 6px; font: inherit; font-size: .82rem; border: 1px solid var(--accent); border-radius: 6px; }
+
 
 </style>
 </head>
@@ -3683,7 +3735,7 @@ maybeRun();
           </div>
           <div class="field">
             <label for="admNewPass">New Admin Password</label>
-            <input id="admNewPass" type="password" required minlength="4">
+            <input id="admNewPass" type="password" required minlength="8">
           </div>
         </div>
         <div class="adm-actions">
@@ -3754,6 +3806,69 @@ maybeRun();
     return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
   }
   const hashPass = (user, pass) => sha256("IVP_SALT_V13::" + String(user).trim().toLowerCase() + "::" + String(pass));
+  // ===== SECURITY HELPERS (Shared across all modules) =====
+  function safeExcelCell(v) {
+    if (v == null || typeof v === "number" || typeof v === "boolean") return v;
+    const s = String(v);
+    return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+  }
+  function isValidAppsScriptUrl(raw) {
+    try {
+      const u = new URL(String(raw || "").trim());
+      return u.protocol === "https:" &&
+             u.hostname === "script.google.com" &&
+             u.pathname.startsWith("/macros/s/") &&
+             u.pathname.endsWith("/exec");
+    } catch (e) { return false; }
+  }
+  window.__ivpSec = { esc, sha256, safeExcelCell, isValidAppsScriptUrl };
+
+  function stripLegacyPlainPasswords(cfg) {
+    if (!cfg || !Array.isArray(cfg.users)) return cfg;
+    cfg.users.forEach(u => {
+      if (u && "plainPassForAdmin" in u) delete u.plainPassForAdmin;
+      if (u && "password" in u) delete u.password;
+    });
+    return cfg;
+  }
+
+  const FAIL_KEY = "ivp_login_fail_v1";
+  function readFailState() {
+    try { return JSON.parse(localStorage.getItem(FAIL_KEY) || '{"count":0,"lockUntil":0,"tier":0}'); }
+    catch (e) { return { count: 0, lockUntil: 0, tier: 0 }; }
+  }
+  function saveFailState(st) { try { localStorage.setItem(FAIL_KEY, JSON.stringify(st)); } catch (e) {} }
+  function recordLoginFail(uname) {
+    const st = readFailState();
+    st.count = (st.count || 0) + 1;
+    if (st.count >= 5) {
+      const waits = [60, 180, 300];
+      const sec = waits[Math.min(st.tier || 0, waits.length - 1)];
+      st.lockUntil = Date.now() + sec * 1000;
+      st.tier = Math.min((st.tier || 0) + 1, waits.length - 1);
+      st.count = 0;
+      if (db) {
+        db.ref(DB_ROOT + "/activity").push({
+          ts: firebase.database.ServerValue.TIMESTAMP,
+          username: clean(String(uname || "unknown")).slice(0, 40),
+          displayName: "Login Guard",
+          role: "security",
+          type: "security",
+          summary: `Brute-force cooldown triggered (${sec}s)`,
+          detail: `5+ failed attempts for "${clean(String(uname || "")).slice(0, 32)}"`
+        }).catch(() => {});
+      }
+    }
+    saveFailState(st);
+    return st;
+  }
+  function clearLoginFails() { saveFailState({ count: 0, lockUntil: 0, tier: 0 }); }
+  function checkLoginLocked() {
+    const st = readFailState();
+    const rem = Math.ceil(((st.lockUntil || 0) - Date.now()) / 1000);
+    return rem > 0 ? rem : 0;
+  }
+
   const safeKey  = s => String(s || "").trim().toLowerCase().replace(/[.#$\[\]\/]/g, "_");
 
   function defaultConfig() {
@@ -3799,6 +3914,7 @@ maybeRun();
   }
 
   function saveConfigToCloud() {
+    stripLegacyPlainPasswords(authCfg);
     authCfg.ver = Date.now();
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(authCfg)); } catch (e) {}
     if (!db) return Promise.resolve();
@@ -4042,14 +4158,21 @@ maybeRun();
 
   $("authForm").addEventListener("submit", e => {
     e.preventDefault();
+    const waitSec = checkLoginLocked();
+    if (waitSec > 0) {
+      showAuthAlert(`<strong>Too many failed attempts.</strong><br>Please wait <b>${waitSec}s</b> before trying again.`, "warn");
+      return;
+    }
     const uname = clean($("authUser").value);
     const pass = $("authPass").value;
     if (!uname || !pass) { showAuthAlert("Username aur password dono daalo.", "err"); return; }
 
     if (selectedTab === "admin") {
       if (uname.toLowerCase() === authCfg.admin.username.toLowerCase() && hashPass(authCfg.admin.username, pass) === authCfg.admin.passHash) {
+        clearLoginFails();
         applySession({ role: "admin", username: authCfg.admin.username }, true);
       } else {
+        recordLoginFail(uname);
         showAuthAlert("Invalid Admin username or password.", "err");
       }
       return;
@@ -4057,6 +4180,7 @@ maybeRun();
 
     const u = authCfg.users.find(x => x.username.toLowerCase() === uname.toLowerCase());
     if (!u || hashPass(u.username, pass) !== u.passHash) {
+      recordLoginFail(uname);
       showAuthAlert("Invalid User ID or password. Only Admin can create user accounts.", "err");
       return;
     }
@@ -4069,6 +4193,7 @@ maybeRun();
       showAuthAlert(`<strong>Access Expired!</strong><br>Your access ended on <b>${esc(fmtDateShort(u.expiresAt))}</b>. Permission denied by ADMIN.`, "err");
       return;
     }
+    clearLoginFails();
     applySession({ role: "user", username: u.username }, true);
   });
 
@@ -4179,6 +4304,20 @@ maybeRun();
   document.querySelectorAll("[data-admtab]").forEach(b => b.addEventListener("click", () => switchAdmTab(b.dataset.admtab)));
 
   function renderAdminDashboard() {
+    const defWarnId = "admDefPassWarn";
+    let dw = document.getElementById(defWarnId);
+    const isDefaultAdmin = authCfg.admin.username === "admin" && authCfg.admin.passHash === hashPass("admin", "admin123");
+    if (isDefaultAdmin) {
+      if (!dw) {
+        dw = document.createElement("div");
+        dw.id = defWarnId;
+        dw.className = "adm-def-warn";
+        const k = document.getElementById("admKpis");
+        if (k) k.parentElement.insertBefore(dw, k);
+      }
+      dw.innerHTML = `⚠️ <b>Security Warning:</b> Admin abhi default password (<code>admin123</code>) par hai. <b>Admin Settings → Change Admin Login &amp; Password</b> se turant strong password (8+ chars) set karein.`;
+    } else if (dw) { dw.remove(); }
+
     const users = authCfg.users || [];
     let active = 0, expired = 0, disabled = 0, onlineNow = 0;
     users.forEach(u => {
@@ -4431,7 +4570,7 @@ maybeRun();
     if (hashPass(authCfg.admin.username, cp) !== authCfg.admin.passHash) {
       msg.className = "add-msg err"; msg.textContent = "Current Admin password galat hai."; return;
     }
-    if (!nu || np.length < 4) { msg.className = "add-msg err"; msg.textContent = "Valid username aur kam se kam 4 character ka password daalo."; return; }
+    if (!nu || np.length < 8) { msg.className = "add-msg err"; msg.textContent = "Valid username aur kam se kam 8 character ka password daalo."; return; }
     authCfg.admin = { username: nu, passHash: hashPass(nu, np) };
     saveConfigToCloud();
     applySession({ role: "admin", username: nu }, false);
@@ -4453,6 +4592,50 @@ maybeRun();
   } else {
     lockApp("", "err", true);
   }
+
+  stripLegacyPlainPasswords(authCfg);
+  window.__ivpAuthAPI = {
+    isAdmin: () => !!(activeSession && activeSession.role === "admin"),
+    getSession: () => activeSession ? { role: activeSession.role, username: activeSession.username } : null,
+    hasPerm: (perm) => {
+      if (!activeSession) return false;
+      if (activeSession.role === "admin") return true;
+      const u = authCfg.users.find(x => x.username.toLowerCase() === activeSession.username.toLowerCase());
+      return !!(u && u.active && !timeLeftInfo(u).expired && u.perms && u.perms[perm]);
+    },
+    hashPass,
+    safeKey,
+    verifyUserPass: (username, pass) => {
+      const u = authCfg.users.find(x => x.username.toLowerCase() === String(username || "").trim().toLowerCase());
+      if (!u) return { ok: false, reason: "User ID nahi mila." };
+      if (!u.active) return { ok: false, reason: "Account blocked hai." };
+      if (hashPass(u.username, pass) !== u.passHash) return { ok: false, reason: "Current password galat hai." };
+      return { ok: true, user: u };
+    },
+    lock: (msg, cls, skipLog) => lockApp(msg, cls, skipLog),
+    logSecurity: (summary, detail) => logActivity("security", summary, detail),
+    approveCredChange: (currentId, requestedId, newPassHash) => {
+      if (!activeSession || activeSession.role !== "admin") return { ok: false, err: "Sirf Admin approve kar sakta hai." };
+      const cleanNew = clean(requestedId);
+      if (!/^[A-Za-z0-9._-]{3,32}$/.test(cleanNew)) return { ok: false, err: "Invalid User ID format (3-32 chars, no spaces)." };
+      if (cleanNew.toLowerCase() === authCfg.admin.username.toLowerCase()) return { ok: false, err: "Admin username reserve hai." };
+      const u = authCfg.users.find(x => x.username.toLowerCase() === String(currentId || "").toLowerCase());
+      if (!u) return { ok: false, err: `User "${currentId}" nahi mila.` };
+      if (authCfg.users.some(x => x !== u && x.username.toLowerCase() === cleanNew.toLowerCase())) return { ok: false, err: `Username "${cleanNew}" pehle se exist karta hai.` };
+      const oldKey = safeKey(u.username), newKey = safeKey(cleanNew);
+      u.username = cleanNew; u.passHash = newPassHash;
+      stripLegacyPlainPasswords(authCfg); saveConfigToCloud();
+      if (db) {
+        db.ref(`${DB_ROOT}/sessionLock/${oldKey}`).remove().catch(() => {});
+        db.ref(`${DB_ROOT}/sessionLock/${newKey}`).remove().catch(() => {});
+        if (oldKey !== newKey) db.ref(`${DB_ROOT}/presence/${oldKey}`).remove().catch(() => {});
+      }
+      logActivity("security", "Approved Credential Change", `${currentId} → ${cleanNew}`);
+      if ($("adminDialog").open) renderAdminDashboard();
+      return { ok: true };
+    }
+  };
+
 })();
 </script>
 
@@ -5404,6 +5587,7 @@ maybeRun();
   const auditBtn = $("admExportAuditBtn");
   if (auditBtn) {
     auditBtn.addEventListener("click", () => {
+      if (!window.__ivpAuthAPI || !window.__ivpAuthAPI.isAdmin()) return;
       const wb = XLSX.utils.book_new();
       // Sheet 1: Record Log Summary
       const logSheetRows = [["#", "PO Number", "PO Date", "Customer", "City", "Pincode", "PO Qty", "DC Qty", "DC Date", "DC Number", "Predicted Inv Value", "Logged By", "Status"]];
@@ -5542,12 +5726,18 @@ maybeRun();
   const saveGsheetBtn = $("admSaveGsheetBtn");
   if (saveGsheetBtn) {
     saveGsheetBtn.addEventListener("click", () => {
+      if (!window.__ivpAuthAPI || !window.__ivpAuthAPI.isAdmin()) return;
       const url = clean($("admGsheetUrl").value);
       const msg = $("admGsheetMsg");
+      if (url && !window.__ivpSec.isValidAppsScriptUrl(url)) {
+        if (msg) msg.textContent = "⚠️ Only valid https://script.google.com/macros/s/.../exec URL allowed.";
+        return;
+      }
       if (firebase && firebase.apps && firebase.apps.length) {
         firebase.database().ref(`${ROOT}/settings/gsheetUrl`).set(url).then(() => {
           if (msg) msg.textContent = url ? "✅ Google Sheet Webhook URL cloud par save ho gaya!" : "URL cleared.";
           if (window.ugToast) window.ugToast("Google Sheet URL saved to cloud!");
+          window.__ivpAuthAPI.logSecurity("Updated Main Sheet Webhook URL", url ? "Valid Apps Script URL" : "Cleared");
         });
       }
     });
@@ -5556,6 +5746,11 @@ maybeRun();
   const pushGsheetBtn = $("pushGsheetBtn");
   if (pushGsheetBtn) {
     pushGsheetBtn.addEventListener("click", async () => {
+      if (!window.__ivpAuthAPI || !window.__ivpAuthAPI.hasPerm("exportData")) return;
+      if (cloudGsheetUrl && !window.__ivpSec.isValidAppsScriptUrl(cloudGsheetUrl)) {
+        if (window.ugToast) window.ugToast("Invalid Google Sheet Web App URL configured.", "err");
+        return;
+      }
       if (!current) return;
       if (!cloudGsheetUrl) {
         if (window.ugToast) window.ugToast("Admin Panel → Admin Settings me pehle Google Sheet Web App URL save karein.", "err");
@@ -5599,341 +5794,357 @@ maybeRun();
 })();
 </script>
 <script id="ivpManualLogoutSecurityPackWithFallback">
+/* ===== HARDENED SECURITY PACK: 5H IDLE, TAB LOCK, ZERO-PLAINTEXT REQUESTS & AES-256 VAULT ===== */
 (function () {
-  // ===== 1. 5-HOUR INACTIVITY AUTO-LOGOUT =====
-  const IDLE_LIMIT_MS = 5 * 60 * 60 * 1000; // 5 hours
+  const DB_ROOT = "ivp_v14";
+  const REQ_FB_PATH = DB_ROOT + "/credRequests";
+  const VAULT_META_KEY = "ivp_vault_pin_meta_v2";
+  const VAULT_ENC_KEY  = "ivp_admin_vault_enc_v2";
+  const VAULT_FAIL_KEY = "ivp_vault_fail_v2";
+  const IDLE_LIMIT_MS  = 5 * 60 * 60 * 1000;
   const LAST_ACTIVE_KEY = "ivp_last_active_ts_v1";
-  let lastActive = Date.now();
+  const ACTIVE_TAB_KEY  = "ivp_active_user_sessions_v2";
+  const TAB_ID = "tab_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
 
-  function ensureLockOverlay() {
-    let overlay = document.getElementById("authOverlay");
-    if (!overlay) {
-      overlay = document.createElement("div");
-      overlay.id = "authOverlay";
-      overlay.style.cssText =
-        "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.72);backdrop-filter:blur(4px);";
-      overlay.innerHTML = `
-        <div style="width:min(420px,100%);background:var(--surface,#fff);color:var(--ink,#0f172a);border:1px solid var(--rule,#cbd5e1);border-radius:16px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);">
-          <h3 style="margin:0 0 6px;">Session Locked / Login</h3>
-          <p style="margin:0 0 12px;font-size:.84rem;color:var(--ink-2,#475569);">Please sign in again to continue.</p>
-          <div id="authAlert" class="auth-alert warn" style="margin-bottom:10px;" hidden></div>
-          <form id="authForm" autocomplete="off" style="display:grid;gap:8px;">
-            <input id="authUser" type="text" placeholder="User ID / Username" style="padding:8px 10px;border:1px solid var(--rule-strong,#94a3b8);border-radius:8px;">
-            <input id="authPass" type="password" placeholder="Password" style="padding:8px 10px;border:1px solid var(--rule-strong,#94a3b8);border-radius:8px;">
-            <button type="submit" class="btn" id="authSubmitBtn">Sign In</button>
-          </form>
-        </div>
-      `;
-      document.body.appendChild(overlay);
-    }
-    return overlay;
-  }
+  const sec = () => window.__ivpSec || { esc: s => String(s ?? ""), sha256: () => "" };
+  const api = () => window.__ivpAuthAPI;
+  const escH = s => (sec().esc ? sec().esc(s) : String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
+  const getDb = () => (window.firebase && firebase.apps && firebase.apps.length) ? firebase.database() : null;
 
-  function ensureAdminDialog() {
-    let dlg = document.getElementById("adminDialog");
-    if (!dlg) {
-      dlg = document.createElement("dialog");
-      dlg.id = "adminDialog";
-      dlg.innerHTML = `
-        <div class="md-box">
-          <div class="md-head">
-            <h2>Admin Security Panel</h2>
-            <button type="button" class="btn quiet sm" id="admCloseFallback">Close</button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(dlg);
-      dlg.querySelector("#admCloseFallback").addEventListener("click", () => dlg.close());
-    }
-    return dlg;
-  }
-
-  function triggerAutoLogout(msg) {
-    try {
-      sessionStorage.removeItem("ivp_auth_session_v14");
-      sessionStorage.removeItem("ivp_auth_session_v13");
-    } catch (e) {}
-    document.body.classList.add("auth-locked");
-    const overlay = ensureLockOverlay();
-    overlay.hidden = false;
-    const alertBox = document.getElementById("authAlert");
-    if (alertBox) {
-      alertBox.className = "auth-alert warn";
-      alertBox.textContent = msg || "5 hours tak koi activity nahi hui, isliye session auto-logout ho gaya.";
-      alertBox.hidden = false;
-    }
-  }
-
-  function touchActivity() {
-    lastActive = Date.now();
-    try {
-      localStorage.setItem(LAST_ACTIVE_KEY, String(lastActive));
-    } catch (e) {}
-  }
-
-  ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "click"].forEach((ev) => {
-    window.addEventListener(ev, touchActivity, { passive: true });
+  ["ivp_cred_change_requests_v1", "ivp_admin_cred_vault_v1", "ivp_vault_pin_hash_v1", "ivp_active_user_sessions_v1"].forEach(k => {
+    try { localStorage.removeItem(k); } catch (e) {}
   });
 
+  // 1. 5-HOUR INACTIVITY AUTO-LOGOUT
+  let lastActive = Date.now();
+  function touchActivity() {
+    lastActive = Date.now();
+    try { localStorage.setItem(LAST_ACTIVE_KEY, String(lastActive)); } catch (e) {}
+  }
+  ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "click"].forEach(ev => {
+    window.addEventListener(ev, touchActivity, { passive: true });
+  });
   setInterval(() => {
     if (document.body.classList.contains("auth-locked")) return;
-    let storedTs = lastActive;
-    try {
-      storedTs = parseInt(localStorage.getItem(LAST_ACTIVE_KEY) || String(lastActive), 10) || lastActive;
-    } catch (e) {}
-    if (Date.now() - Math.max(lastActive, storedTs) >= IDLE_LIMIT_MS) {
-      triggerAutoLogout("5 hours se koi activity nahi thi, isliye auto-logout ho gaya.");
+    let stored = lastActive;
+    try { stored = parseInt(localStorage.getItem(LAST_ACTIVE_KEY) || String(lastActive), 10) || lastActive; } catch (e) {}
+    if (Date.now() - Math.max(lastActive, stored) >= IDLE_LIMIT_MS) {
+      if (api()) api().lock("<strong>Session Timed Out:</strong> 5 hours tak koi activity nahi thi, isliye auto-logout ho gaya.", "warn");
     }
   }, 30000);
 
-  // ===== 2. SINGLE-LOGIN TAKEOVER (SAME ID ON ANOTHER DEVICE/TAB) =====
-  const TAB_SESSION_ID = "tab_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
-  const ACTIVE_LOGIN_MAP_KEY = "ivp_active_user_sessions_v1";
-
-  function getActiveUserId() {
-    const userInput = document.getElementById("authUser");
-    const badge = document.getElementById("authUserBadge");
-    if (badge && !badge.hidden && badge.textContent) {
-      const match = badge.textContent.trim().match(/^[^\s]+\s+([^\s]+)/);
-      if (match && match[1]) return match[1].toLowerCase();
-    }
-    if (userInput && userInput.value.trim()) return userInput.value.trim().toLowerCase();
-    return "";
+  // 2. SAME-BROWSER TAB TAKEOVER
+  function currentUserKey() {
+    const s = api() && api().getSession();
+    return (s && s.role === "user" && s.username) ? s.username.toLowerCase() : "";
   }
-
-  function readSessionMap() {
-    try { return JSON.parse(localStorage.getItem(ACTIVE_LOGIN_MAP_KEY) || "{}"); } catch (e) { return {}; }
-  }
-  function writeSessionMap(map) {
-    try { localStorage.setItem(ACTIVE_LOGIN_MAP_KEY, JSON.stringify(map)); } catch (e) {}
-  }
-
-  function claimCurrentUserSession() {
-    const uid = getActiveUserId();
+  function claimTabSession() {
+    const uid = currentUserKey();
     if (!uid || document.body.classList.contains("auth-locked")) return;
-    const map = readSessionMap();
-    map[uid] = { sessionId: TAB_SESSION_ID, updatedAt: Date.now() };
-    writeSessionMap(map);
+    try {
+      const map = JSON.parse(localStorage.getItem(ACTIVE_TAB_KEY) || "{}");
+      map[uid] = { tabId: TAB_ID, ts: Date.now() };
+      localStorage.setItem(ACTIVE_TAB_KEY, JSON.stringify(map));
+    } catch (e) {}
   }
-
-  window.addEventListener("storage", (e) => {
-    if (e.key !== ACTIVE_LOGIN_MAP_KEY || document.body.classList.contains("auth-locked")) return;
-    const uid = getActiveUserId();
+  window.addEventListener("storage", e => {
+    if (e.key !== ACTIVE_TAB_KEY || document.body.classList.contains("auth-locked")) return;
+    const uid = currentUserKey();
     if (!uid) return;
-    const map = readSessionMap();
-    const entry = map[uid];
-    if (entry && entry.sessionId && entry.sessionId !== TAB_SESSION_ID) {
-      triggerAutoLogout("Is User ID se kisi doosri jagah login hua hai, isliye yahan se logout kar diya gaya.");
-    }
+    try {
+      const map = JSON.parse(localStorage.getItem(ACTIVE_TAB_KEY) || "{}");
+      if (map[uid] && map[uid].tabId && map[uid].tabId !== TAB_ID) {
+        if (api()) api().lock("<strong>Single-Login Lock:</strong> Is User ID se doosre tab/device par login hua hai, isliye yahan logout ho gaya.", "warn", true);
+      }
+    } catch (err) {}
   });
+  setInterval(claimTabSession, 5000);
 
-  setInterval(claimCurrentUserSession, 5000);
+  // 3. AES-256-GCM + PBKDF2 ENCRYPTED VAULT
+  const hasWebCrypto = !!(window.crypto && window.crypto.subtle);
+  const b64Enc = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const b64Dec = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
 
-  // ===== 3. USER ID/PASSWORD CHANGE REQUEST + ADMIN APPROVAL & VAULT =====
-  const CRED_REQ_KEY = "ivp_cred_change_requests_v1";
-  const CRED_VAULT_KEY = "ivp_admin_cred_vault_v1";
-  const VAULT_PIN_HASH_KEY = "ivp_vault_pin_hash_v1";
+  async function deriveAesKey(pin, saltBytes) {
+    const rawKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: saltBytes, iterations: 100000, hash: "SHA-256" },
+      rawKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+  async function encryptText(plain, pin) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveAesKey(pin, salt);
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plain));
+    return { v: 2, salt: b64Enc(salt), iv: b64Enc(iv), ct: b64Enc(ct) };
+  }
+  async function decryptText(encObj, pin) {
+    if (!encObj || encObj.v !== 2) throw new Error("Unsupported vault record format");
+    const key = await deriveAesKey(pin, b64Dec(encObj.salt));
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Dec(encObj.iv) }, key, b64Dec(encObj.ct));
+    return new TextDecoder().decode(pt);
+  }
 
-  function simpleHash(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
+  let unlockedPin = null;
+  let vaultLockTimer = null;
+  function lockVault() {
+    unlockedPin = null;
+    clearTimeout(vaultLockTimer);
+    const listEl = document.getElementById("vaultRecordsList");
+    const addBox = document.getElementById("vaultAddWrap");
+    if (listEl) { listEl.innerHTML = ""; listEl.hidden = true; }
+    if (addBox) addBox.hidden = true;
+    const pinInp = document.getElementById("vaultMasterPin");
+    if (pinInp) pinInp.value = "";
+  }
+  function bumpVaultTimer() {
+    clearTimeout(vaultLockTimer);
+    vaultLockTimer = setTimeout(lockVault, 2 * 60 * 1000);
+  }
+
+  function readEncVault() {
+    try { return JSON.parse(localStorage.getItem(VAULT_ENC_KEY) || "[]") || []; } catch (e) { return []; }
+  }
+  function saveEncVault(list) {
+    try { localStorage.setItem(VAULT_ENC_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  async function renderDecryptedVault() {
+    const listEl = document.getElementById("vaultRecordsList");
+    if (!listEl || !unlockedPin || !hasWebCrypto) return;
+    bumpVaultTimer();
+    const records = readEncVault();
+    if (!records.length) {
+      listEl.innerHTML = `<div style="color:var(--ink-3);">Abhi koi encrypted credential save nahi hai.</div>`;
+      listEl.hidden = false;
+      return;
     }
-    return (h >>> 0).toString(16);
+    const out = [];
+    for (let i = 0; i < records.length; i++) {
+      try {
+        const obj = JSON.parse(await decryptText(records[i], unlockedPin));
+        out.push(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--rule);">
+          <span>• User ID: <b>${escH(obj.userId)}</b> | Password: <b>${escH(obj.password)}</b>${obj.note ? ` <span style="color:var(--ink-3)">(${escH(obj.note)})</span>` : ""}</span>
+          <button type="button" class="del-btn" data-vdel="${i}">Delete</button>
+        </div>`);
+      } catch (e) {
+        out.push(`<div style="color:var(--bad);">• Record #${i + 1}: Decrypt failed (wrong PIN or corrupted)</div>`);
+      }
+    }
+    listEl.innerHTML = out.join("");
+    listEl.hidden = false;
   }
 
-  function getRequests() {
-    try { return JSON.parse(localStorage.getItem(CRED_REQ_KEY) || "[]"); } catch (e) { return []; }
-  }
-  function saveRequests(list) {
-    try { localStorage.setItem(CRED_REQ_KEY, JSON.stringify(list)); } catch (e) {}
-  }
-  function getVault() {
-    try { return JSON.parse(localStorage.getItem(CRED_VAULT_KEY) || "[]"); } catch (e) { return []; }
-  }
-  function saveVault(list) {
-    try { localStorage.setItem(CRED_VAULT_KEY, JSON.stringify(list)); } catch (e) {}
+  // 4. LIVE FIREBASE CREDENTIAL CHANGE REQUESTS
+  let cloudRequests = [];
+  function renderApprovalList() {
+    const wrap = document.getElementById("credRequestsList");
+    if (!wrap) return;
+    if (!cloudRequests.length) {
+      wrap.textContent = "Koi change request nahi hai.";
+      return;
+    }
+    wrap.innerHTML = cloudRequests.map(r => `
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--rule);">
+        <span><b>${escH(r.currentId)}</b> → New ID: <b>${escH(r.requestedId)}</b> | Status: <b>${escH(r.status)}</b></span>
+        ${r.status === "PENDING"
+          ? `<button type="button" class="btn sm" data-approve-id="${escH(r.id)}">Approve</button>
+             <button type="button" class="btn quiet sm" data-reject-id="${escH(r.id)}">Reject</button>`
+          : ""}
+      </div>
+    `).join("");
   }
 
-  function mountSecurityPanels() {
-    ensureLockOverlay();
-    ensureAdminDialog();
+  function bindCloudRequests() {
+    const db = getDb();
+    if (!db) return;
+    db.ref(REQ_FB_PATH).limitToLast(50).on("value", snap => {
+      const obj = snap.val() || {};
+      cloudRequests = Object.entries(obj).map(([id, v]) => Object.assign({ id }, v))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      renderApprovalList();
+    });
+  }
 
+  function mountPanelsOnce() {
     const authForm = document.getElementById("authForm");
     if (authForm && !document.getElementById("userChangeReqBox")) {
       const box = document.createElement("div");
       box.id = "userChangeReqBox";
-      box.style.cssText = "margin-top:10px;padding:10px 12px;border:1px solid var(--rule,#cbd5e1);border-radius:10px;background:var(--sunken,#f8fafc);font-size:.82rem;";
+      box.style.cssText = "margin-top:8px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--sunken);font-size:.82rem;";
       box.innerHTML = `
-        <div style="font-weight:700;margin-bottom:6px;">Request ID / Password Change (Admin Approval Needed)</div>
-        <div style="display:grid;gap:6px;">
-          <input id="reqCurUser" placeholder="Current User ID" style="padding:6px 8px;border:1px solid var(--rule-strong,#94a3b8);border-radius:7px;">
-          <input id="reqNewUser" placeholder="New User ID (optional)" style="padding:6px 8px;border:1px solid var(--rule-strong,#94a3b8);border-radius:7px;">
-          <input id="reqNewPass" type="password" placeholder="New Password" style="padding:6px 8px;border:1px solid var(--rule-strong,#94a3b8);border-radius:7px;">
-          <button type="button" class="btn secondary sm" id="submitCredReqBtn">Send Change Request</button>
-          <div id="credReqStatus" style="color:var(--accent-ink,#0f766e);font-weight:600;"></div>
-        </div>
-      `;
+        <details>
+          <summary style="cursor:pointer;font-weight:700;color:var(--ink);">Request ID / Password Change (Admin Approval)</summary>
+          <div style="display:grid;gap:6px;margin-top:8px;">
+            <input id="reqCurUser" placeholder="Current User ID" autocomplete="off" style="padding:6px 8px;border:1px solid var(--rule-strong);border-radius:7px;">
+            <input id="reqCurPass" type="password" placeholder="Current Password (verify)" autocomplete="off" style="padding:6px 8px;border:1px solid var(--rule-strong);border-radius:7px;">
+            <input id="reqNewUser" placeholder="New User ID (optional, 3-32 chars)" autocomplete="off" style="padding:6px 8px;border:1px solid var(--rule-strong);border-radius:7px;">
+            <input id="reqNewPass" type="password" placeholder="New Password (min 6 chars)" autocomplete="off" style="padding:6px 8px;border:1px solid var(--rule-strong);border-radius:7px;">
+            <button type="button" class="btn secondary sm" id="submitCredReqBtn">Send Verified Request</button>
+            <div id="credReqStatus" style="font-weight:600;"></div>
+          </div>
+        </details>`;
       authForm.appendChild(box);
 
       document.getElementById("submitCredReqBtn").addEventListener("click", () => {
-        const currentId = (document.getElementById("reqCurUser").value || "").trim();
-        const requestedId = (document.getElementById("reqNewUser").value || currentId).trim();
-        const requestedPass = document.getElementById("reqNewPass").value || "";
+        const curId = (document.getElementById("reqCurUser").value || "").trim();
+        const curPw = document.getElementById("reqCurPass").value || "";
+        const reqId = (document.getElementById("reqNewUser").value || curId).trim();
+        const reqPw = document.getElementById("reqNewPass").value || "";
         const st = document.getElementById("credReqStatus");
-        if (!currentId || !requestedPass) {
-          st.style.color = "var(--bad,#dc2626)";
-          st.textContent = "Current User ID aur New Password dono bharein.";
-          return;
-        }
-        const reqs = getRequests();
-        reqs.push({
-          id: "req_" + Date.now().toString(36),
-          currentId,
-          requestedId,
-          requestedPass,
+        const setErr = m => { st.style.color = "var(--bad)"; st.textContent = m; };
+        if (!curId || !curPw || !reqPw) return setErr("Current ID, Current Password aur New Password sab bharein.");
+        if (reqPw.length < 6) return setErr("New Password kam se kam 6 characters ka hona chahiye.");
+        if (!/^[A-Za-z0-9._-]{3,32}$/.test(reqId)) return setErr("New User ID me sirf letters/digits/._- allow hain.");
+        if (!api()) return setErr("Auth system ready nahi hai.");
+        const chk = api().verifyUserPass(curId, curPw);
+        if (!chk.ok) return setErr(chk.reason);
+        const db = getDb();
+        if (!db) return setErr("Cloud connected nahi hai. Internet check karein.");
+        const newPassHash = api().hashPass(reqId, reqPw);
+        db.ref(REQ_FB_PATH).push({
+          currentId: chk.user.username,
+          requestedId: reqId,
+          newPassHash,
           status: "PENDING",
-          createdAt: new Date().toISOString()
-        });
-        saveRequests(reqs);
-        st.style.color = "var(--ok,#059669)";
-        st.textContent = "Request bhej di gayi hai. Admin ke approve karne ke baad apply hogi.";
-        document.getElementById("reqNewPass").value = "";
+          createdAt: Date.now()
+        }).then(() => {
+          st.style.color = "var(--ok)";
+          st.textContent = "Verified request bhej di gayi hai (password encrypted hash ke roop mein).";
+          document.getElementById("reqCurPass").value = "";
+          document.getElementById("reqNewPass").value = "";
+        }).catch(() => setErr("Request send nahi ho saki. Try again."));
       });
     }
 
     const admBox = document.querySelector("#adminDialog .md-box");
+    const admDlg = document.getElementById("adminDialog");
     if (admBox && !document.getElementById("adminSecVaultPanel")) {
       const panel = document.createElement("div");
       panel.id = "adminSecVaultPanel";
-      panel.style.cssText = "margin-top:12px;padding:12px 14px;border:1px solid var(--rule-strong,#94a3b8);border-radius:12px;background:var(--sunken,#f8fafc);display:grid;gap:12px;";
+      panel.style.cssText = "margin-top:8px;padding:12px 14px;border:1px solid var(--rule-strong);border-radius:12px;background:var(--sunken);display:grid;gap:12px;";
       panel.innerHTML = `
         <div>
-          <div style="font-weight:700;margin-bottom:6px;">🔐 Protected ID &amp; Password Vault (Unlock Required to View)</div>
+          <div style="font-weight:700;margin-bottom:6px;">🔐 AES-256 Encrypted Credential Vault (Auto-Locks in 2 min)</div>
+          ${hasWebCrypto ? "" : `<div style="color:var(--warn);font-size:.8rem;margin-bottom:6px;">⚠️ Web Crypto unavailable (use HTTPS link for encrypted vault).</div>`}
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <input id="vaultMasterPin" type="password" placeholder="Enter Vault PIN / Password" style="padding:6px 10px;border:1px solid var(--rule-strong,#94a3b8);border-radius:8px;">
-            <button type="button" class="btn secondary sm" id="vaultUnlockBtn">Unlock Vault</button>
-            <button type="button" class="btn quiet sm" id="vaultSetPinBtn">Set / Change Vault PIN</button>
+            <input id="vaultMasterPin" type="password" placeholder="Vault PIN (min 6 chars)" autocomplete="off" style="padding:6px 10px;border:1px solid var(--rule-strong);border-radius:8px;">
+            <button type="button" class="btn secondary sm" id="vaultUnlockBtn">Unlock</button>
+            <button type="button" class="btn quiet sm" id="vaultSetPinBtn">Set PIN</button>
+            <button type="button" class="btn quiet sm" id="vaultLockBtn">Lock</button>
             <span id="vaultPinMsg" style="font-size:.8rem;font-weight:600;"></span>
+          </div>
+          <div id="vaultAddWrap" hidden style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <input id="vAddUser" placeholder="User ID" style="padding:5px 8px;border:1px solid var(--rule-strong);border-radius:7px;font-size:.82rem;">
+            <input id="vAddPass" type="password" placeholder="Password" style="padding:5px 8px;border:1px solid var(--rule-strong);border-radius:7px;font-size:.82rem;">
+            <input id="vAddNote" placeholder="Note (optional)" style="padding:5px 8px;border:1px solid var(--rule-strong);border-radius:7px;font-size:.82rem;">
+            <button type="button" class="btn sm" id="vAddSaveBtn">Encrypt &amp; Save</button>
           </div>
           <div id="vaultRecordsList" style="margin-top:8px;font-size:.82rem;" hidden></div>
         </div>
         <div>
-          <div style="font-weight:700;margin-bottom:6px;">📩 Pending User ID / Password Change Requests</div>
+          <div style="font-weight:700;margin-bottom:6px;">📩 Pending User ID / Password Change Requests (Live Cloud)</div>
           <div id="credRequestsList" style="font-size:.82rem;"></div>
-        </div>
-      `;
+        </div>`;
       admBox.appendChild(panel);
+      if (admDlg) admDlg.addEventListener("close", lockVault);
 
+      document.getElementById("vaultLockBtn").addEventListener("click", lockVault);
       document.getElementById("vaultSetPinBtn").addEventListener("click", () => {
+        if (!api() || !api().isAdmin()) return;
         const pin = document.getElementById("vaultMasterPin").value || "";
         const msg = document.getElementById("vaultPinMsg");
-        if (pin.length < 4) {
-          msg.style.color = "var(--bad,#dc2626)";
-          msg.textContent = "Kam se kam 4 character ka PIN daalein.";
-          return;
-        }
-        localStorage.setItem(VAULT_PIN_HASH_KEY, simpleHash(pin));
-        msg.style.color = "var(--ok,#059669)";
-        msg.textContent = "Vault PIN set ho gaya.";
+        if (pin.length < 6) { msg.style.color = "var(--bad)"; msg.textContent = "Kam se kam 6 character ka Vault PIN daalein."; return; }
+        const oldMeta = localStorage.getItem(VAULT_META_KEY);
+        if (oldMeta && readEncVault().length && !confirm("Naya PIN set karne par purane encrypted vault records clear ho jayenge. Continue?")) return;
+        const salt = b64Enc(crypto.getRandomValues(new Uint8Array(16)));
+        const hash = sec().sha256("IVP_VAULT_PIN_V2::" + salt + "::" + pin);
+        localStorage.setItem(VAULT_META_KEY, JSON.stringify({ salt, hash }));
+        if (oldMeta) saveEncVault([]);
+        lockVault();
+        msg.style.color = "var(--ok)"; msg.textContent = "Vault PIN set (salted SHA-256). Ab Unlock karein.";
       });
 
-      document.getElementById("vaultUnlockBtn").addEventListener("click", () => {
-        const pin = document.getElementById("vaultMasterPin").value || "";
-        const savedHash = localStorage.getItem(VAULT_PIN_HASH_KEY);
+      document.getElementById("vaultUnlockBtn").addEventListener("click", async () => {
+        if (!api() || !api().isAdmin()) return;
         const msg = document.getElementById("vaultPinMsg");
-        const listEl = document.getElementById("vaultRecordsList");
-        if (!savedHash) {
-          msg.style.color = "var(--warn,#b45309)";
-          msg.textContent = "Pehle PIN daal kar 'Set / Change Vault PIN' dabayein.";
+        const fail = JSON.parse(localStorage.getItem(VAULT_FAIL_KEY) || '{"c":0,"lock":0}');
+        if (Date.now() < fail.lock) {
+          msg.style.color = "var(--warn)"; msg.textContent = `Wait ${Math.ceil((fail.lock - Date.now()) / 1000)}s.`; return;
+        }
+        const meta = JSON.parse(localStorage.getItem(VAULT_META_KEY) || "null");
+        if (!meta) { msg.style.color = "var(--warn)"; msg.textContent = "Pehle PIN daal kar 'Set PIN' dabayein."; return; }
+        const pin = document.getElementById("vaultMasterPin").value || "";
+        if (sec().sha256("IVP_VAULT_PIN_V2::" + meta.salt + "::" + pin) !== meta.hash) {
+          fail.c = (fail.c || 0) + 1;
+          if (fail.c >= 5) { fail.lock = Date.now() + 60000; fail.c = 0; }
+          localStorage.setItem(VAULT_FAIL_KEY, JSON.stringify(fail));
+          lockVault();
+          msg.style.color = "var(--bad)"; msg.textContent = "Galat Vault PIN!";
+          if (api()) api().logSecurity("Failed Vault PIN Attempt", "Attempt logged");
           return;
         }
-        if (simpleHash(pin) !== savedHash) {
-          msg.style.color = "var(--bad,#dc2626)";
-          msg.textContent = "Galat Vault PIN!";
-          listEl.hidden = true;
-          return;
+        localStorage.setItem(VAULT_FAIL_KEY, '{"c":0,"lock":0}');
+        unlockedPin = pin;
+        document.getElementById("vaultMasterPin").value = "";
+        document.getElementById("vaultAddWrap").hidden = !hasWebCrypto;
+        msg.style.color = "var(--ok)"; msg.textContent = "Unlocked (auto-locks in 2 min).";
+        await renderDecryptedVault();
+      });
+
+      document.getElementById("vAddSaveBtn").addEventListener("click", async () => {
+        if (!unlockedPin || !hasWebCrypto || !api() || !api().isAdmin()) return;
+        const userId = (document.getElementById("vAddUser").value || "").trim();
+        const password = document.getElementById("vAddPass").value || "";
+        const note = (document.getElementById("vAddNote").value || "").trim();
+        if (!userId || !password) return;
+        const enc = await encryptText(JSON.stringify({ userId, password, note, updatedAt: Date.now() }), unlockedPin);
+        const list = readEncVault();
+        list.unshift(enc);
+        saveEncVault(list);
+        ["vAddUser", "vAddPass", "vAddNote"].forEach(id => { document.getElementById(id).value = ""; });
+        await renderDecryptedVault();
+      });
+
+      document.getElementById("vaultRecordsList").addEventListener("click", async e => {
+        const del = e.target.closest("[data-vdel]");
+        if (!del || !unlockedPin || !api() || !api().isAdmin()) return;
+        const list = readEncVault();
+        list.splice(parseInt(del.dataset.vdel, 10), 1);
+        saveEncVault(list);
+        await renderDecryptedVault();
+      });
+
+      document.getElementById("credRequestsList").addEventListener("click", e => {
+        if (!api() || !api().isAdmin()) return;
+        const ap = e.target.closest("[data-approve-id]");
+        const rj = e.target.closest("[data-reject-id]");
+        const db = getDb();
+        if (!db) return;
+        if (ap) {
+          const item = cloudRequests.find(x => x.id === ap.dataset.approveId);
+          if (!item) return;
+          const res = api().approveCredChange(item.currentId, item.requestedId, item.newPassHash);
+          if (!res.ok) { alert(res.err); return; }
+          db.ref(`${REQ_FB_PATH}/${item.id}/status`).set("APPROVED").catch(() => {});
+        } else if (rj) {
+          const item = cloudRequests.find(x => x.id === rj.dataset.rejectId);
+          if (!item) return;
+          db.ref(`${REQ_FB_PATH}/${item.id}/status`).set("REJECTED").catch(() => {});
+          api().logSecurity("Rejected Credential Change", `${item.currentId} → ${item.requestedId}`);
         }
-        msg.style.color = "var(--ok,#059669)";
-        msg.textContent = "Vault unlocked.";
-        const vault = getVault();
-        listEl.hidden = false;
-        listEl.innerHTML = vault.length
-          ? vault.map((v) => `<div>• User ID: <b>${v.userId}</b> | Password: <b>${v.password}</b></div>`).join("")
-          : "Abhi koi stored credential entry nahi hai.";
       });
 
       renderApprovalList();
     }
   }
 
-  function renderApprovalList() {
-    const wrap = document.getElementById("credRequestsList");
-    if (!wrap) return;
-    const reqs = getRequests();
-    if (!reqs.length) {
-      wrap.textContent = "Koi change request nahi hai.";
-      return;
-    }
-    wrap.innerHTML = reqs.map((r, idx) => `
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--rule,#e2e8f0);">
-        <span><b>${r.currentId}</b> → New ID: <b>${r.requestedId}</b> | Status: <b>${r.status}</b></span>
-        ${r.status === "PENDING"
-          ? `<button type="button" class="btn sm" data-approve-req="${idx}">Approve</button>
-             <button type="button" class="btn quiet sm" data-reject-req="${idx}">Reject</button>`
-          : ""}
-      </div>
-    `).join("");
-
-    wrap.querySelectorAll("[data-approve-req]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const i = parseInt(btn.dataset.approveReq, 10);
-        const list = getRequests();
-        const item = list[i];
-        if (!item) return;
-        item.status = "APPROVED";
-        saveRequests(list);
-
-        const vault = getVault();
-        const existingIdx = vault.findIndex((x) => x.userId.toLowerCase() === item.currentId.toLowerCase());
-        const updatedEntry = { userId: item.requestedId, password: item.requestedPass, updatedAt: Date.now() };
-        if (existingIdx >= 0) vault[existingIdx] = updatedEntry;
-        else vault.push(updatedEntry);
-        saveVault(vault);
-
-        ["ivp_auth_cfg_v13", "ivp_auth_cache_v14"].forEach((k) => {
-          try {
-            const cfg = JSON.parse(localStorage.getItem(k) || "null");
-            if (cfg && Array.isArray(cfg.users)) {
-              const target = cfg.users.find((u) => String(u.username || "").toLowerCase() === item.currentId.toLowerCase());
-              if (target) {
-                target.username = item.requestedId;
-                target.plainPassForAdmin = item.requestedPass;
-              }
-              localStorage.setItem(k, JSON.stringify(cfg));
-            }
-          } catch (e) {}
-        });
-
-        renderApprovalList();
-      });
-    });
-
-    wrap.querySelectorAll("[data-reject-req]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const i = parseInt(btn.dataset.rejectReq, 10);
-        const list = getRequests();
-        if (!list[i]) return;
-        list[i].status = "REJECTED";
-        saveRequests(list);
-        renderApprovalList();
-      });
-    });
-  }
-
-  mountSecurityPanels();
-  setInterval(mountSecurityPanels, 2000);
+  mountPanelsOnce();
+  bindCloudRequests();
 })();
 </script>
 <script id="ivpShortSkuPeriodAnalytics">
@@ -6639,138 +6850,148 @@ maybeRun();
 </script>
 
 <script id="ivpAmazonAuditModule">
-/* ===== AMAZON NOW (TEZ) LIVE GOOGLE SHEET LINK + PO vs DC AMOUNT & GST AUDIT ===== */
+/* ===== AMAZON NOW (TEZ/FC) LIVE AUDIT — SECURED + RECORD LOG + COLUMN FILTER ===== */
 (function () {
   if (window.__ivpAmazonAuditLoaded) return;
   window.__ivpAmazonAuditLoaded = true;
 
-  const LS_URL_KEY = "ivp_amz_sheet_url_v1";
-  const FB_PATH = "ivp_v14/settings/amazonSheetUrl";
-  const APPS_SCRIPT_TEMPLATE = "// ===== UGAOO : AMAZON NOW (TEZ) \u2014 LIVE AUDIT WEB APP =====\n// Paste in Google Sheet -> Extensions -> Apps Script -> Deploy -> New deployment -> Web app\n// Execute as: Me | Who has access: Anyone\n\nfunction doGet(e) {\n  try {\n    var p = (e && e.parameter) ? e.parameter : {};\n    var action = (p.action || \"fetch\").toLowerCase();\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    var monthTabs = getMonthTabs_(ss);\n\n    if (action === \"ping\") {\n      return jsonOut_({\n        ok: true,\n        sheetName: ss.getName(),\n        tabs: monthTabs.map(function(t) { return t.name; })\n      });\n    }\n\n    var qRaw = String(p.q || p.po || p.appt || \"\").trim();\n    var monthHint = String(p.month || \"\").trim();\n    var orderedTabs = orderTabsByMonth_(monthTabs, monthHint);\n\n    if (action === \"list\") {\n      var target = orderedTabs.length ? orderedTabs[0] : null;\n      if (!target) return jsonOut_({ ok: false, error: \"Koi month tab nahi mila.\" });\n      var parsed = extractBlocksFromSheet_(target.sheet);\n      var summary = parsed.blocks.map(function(b) {\n        return { po: b.po, appt: b.appt, fc: b.fc, status: b.status, items: b.rows.length };\n      });\n      return jsonOut_({ ok: true, tabName: target.name, blocks: summary });\n    }\n\n    if (!qRaw) {\n      return jsonOut_({ ok: false, error: \"PO Number ya Appointment ID missing hai.\" });\n    }\n\n    var qNorm = normKey_(qRaw);\n    for (var i = 0; i < orderedTabs.length; i++) {\n      var tab = orderedTabs[i];\n      var data = extractBlocksFromSheet_(tab.sheet);\n      var matchedBlocks = data.blocks.filter(function(b) {\n        var bp = normKey_(b.po);\n        var ba = normKey_(b.appt);\n        return (bp && (bp === qNorm || bp.indexOf(qNorm) !== -1 || qNorm.indexOf(bp) !== -1)) ||\n               (ba && (ba === qNorm || ba.indexOf(qNorm) !== -1 || qNorm.indexOf(ba) !== -1));\n      });\n      if (matchedBlocks.length > 0) {\n        var outRows = [data.headers];\n        matchedBlocks.forEach(function(b, idx) {\n          if (idx > 0) outRows.push([]);\n          b.rows.forEach(function(r) { outRows.push(r); });\n        });\n        return jsonOut_({\n          ok: true,\n          tabName: tab.name,\n          query: qRaw,\n          matchedCount: matchedBlocks.length,\n          matchedPos: matchedBlocks.map(function(b) { return b.po; }),\n          matchedAppts: matchedBlocks.map(function(b) { return b.appt; }),\n          fc: matchedBlocks[0].fc,\n          status: matchedBlocks[0].status,\n          rows: outRows\n        });\n      }\n    }\n\n    return jsonOut_({\n      ok: false,\n      error: '\"' + qRaw + '\" kisi bhi month tab (' + orderedTabs.slice(0, 6).map(function(t){return t.name;}).join(\", \") + ') me nahi mila.',\n      tabs: monthTabs.map(function(t) { return t.name; })\n    });\n  } catch (err) {\n    return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });\n  }\n}\n\nfunction normKey_(s) {\n  return String(s || \"\").toUpperCase().replace(/[^A-Z0-9]/g, \"\");\n}\n\nfunction parseMonthName_(name) {\n  var m = String(name || \"\").trim().match(/^(jan|feb|mar|apr|may|jun|june|jul|july|aug|sep|sept|oct|nov|dec)[a-z]*[\\s\\-_]*(\\d{2,4})$/i);\n  if (!m) return null;\n  var map = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };\n  var mon = map[m[1].toLowerCase().slice(0, 3)];\n  var yr = parseInt(m[2], 10);\n  if (yr < 100) yr += 2000;\n  return { month: mon, year: yr, sortKey: yr * 100 + mon };\n}\n\nfunction getMonthTabs_(ss) {\n  var list = [];\n  ss.getSheets().forEach(function(sh) {\n    var info = parseMonthName_(sh.getName());\n    if (info) list.push({ name: sh.getName(), sheet: sh, month: info.month, year: info.year, sortKey: info.sortKey });\n  });\n  list.sort(function(a, b) { return b.sortKey - a.sortKey; });\n  return list;\n}\n\nfunction orderTabsByMonth_(monthTabs, hint) {\n  if (!hint || hint.toLowerCase() === \"auto\") return monthTabs;\n  var exact = monthTabs.filter(function(t) { return t.name.toLowerCase() === hint.toLowerCase(); });\n  if (exact.length) {\n    return exact.concat(monthTabs.filter(function(t) { return t.name !== exact[0].name; }));\n  }\n  var parsed = parseMonthName_(hint);\n  if (!parsed) {\n    var dm = hint.match(/^(\\d{1,2})[-\\/](\\d{4})$/) || hint.match(/^(\\d{4})[-\\/](\\d{1,2})$/);\n    if (dm) {\n      var a = parseInt(dm[1], 10), b = parseInt(dm[2], 10);\n      parsed = a > 31 ? { year: a, month: b, sortKey: a * 100 + b } : { month: a, year: b, sortKey: b * 100 + a };\n    }\n  }\n  if (!parsed) return monthTabs;\n  return monthTabs.slice().sort(function(x, y) {\n    var dx = Math.abs(x.sortKey - parsed.sortKey);\n    var dy = Math.abs(y.sortKey - parsed.sortKey);\n    return dx - dy || (y.sortKey - x.sortKey);\n  });\n}\n\nfunction extractBlocksFromSheet_(sheet) {\n  var vals = sheet.getDataRange().getDisplayValues();\n  var hdrIdx = -1;\n  for (var i = 0; i < Math.min(vals.length, 15); i++) {\n    var r = vals[i].map(function(c) { return String(c || \"\").trim().toLowerCase(); });\n    var score = (r.indexOf(\"asin\") !== -1 ? 2 : 0) +\n                (r.indexOf(\"sku\") !== -1 || r.indexOf(\"amazon sku\") !== -1 ? 2 : 0) +\n                (r.some(function(x){ return x.indexOf(\"invoice cost\") !== -1; }) ? 2 : 0) +\n                (r.some(function(x){ return x.indexOf(\"sent qty\") !== -1 || x.indexOf(\"po qty\") !== -1; }) ? 2 : 0);\n    if (score >= 4) { hdrIdx = i; break; }\n  }\n  if (hdrIdx < 0) return { headers: [], blocks: [] };\n\n  var hdr = vals[hdrIdx].map(function(c) { return String(c || \"\").trim(); });\n  var low = hdr.map(function(c) { return c.toLowerCase(); });\n  var cAppt = low.findIndex(function(h) { return h === \"appointment id\" || h.indexOf(\"appt\") === 0; });\n  if (cAppt < 0) cAppt = 0; // Col A holds Appointment ID even when header cell is blank\n  var cStatus = low.indexOf(\"status\");\n  var cFc     = low.findIndex(function(h) { return h === \"fc\" || h.indexOf(\"fulfillment\") !== -1; });\n  var cPo     = low.findIndex(function(h) { return h === \"po\" || h === \"po name\" || h === \"po number\"; });\n  var cAsin   = low.indexOf(\"asin\");\n  var cSku    = low.findIndex(function(h) { return h === \"sku\" || h === \"amazon sku\"; });\n  var cTitle  = low.findIndex(function(h) { return h === \"title\" || h === \"item name\" || h === \"description\"; });\n\n  var blocks = [], cur = null;\n  for (var r = hdrIdx + 1; r < vals.length; r++) {\n    var row = vals[r];\n    var appt  = cAppt >= 0 ? String(row[cAppt] || \"\").trim() : \"\";\n    var po    = cPo >= 0 ? String(row[cPo] || \"\").trim() : \"\";\n    var asin  = cAsin >= 0 ? String(row[cAsin] || \"\").trim() : \"\";\n    var sku   = cSku >= 0 ? String(row[cSku] || \"\").trim() : \"\";\n    var title = cTitle >= 0 ? String(row[cTitle] || \"\").trim() : \"\";\n    var fc    = cFc >= 0 ? String(row[cFc] || \"\").trim() : \"\";\n    var st    = cStatus >= 0 ? String(row[cStatus] || \"\").trim() : \"\";\n\n    if (!appt && !po && !asin && !sku && !title) { cur = null; continue; }\n    if (po || appt) {\n      if (!cur || (po && cur.po && normKey_(po) !== normKey_(cur.po)) || (appt && cur.appt && normKey_(appt) !== normKey_(cur.appt))) {\n        cur = { po: po, appt: appt, fc: fc, status: st, rows: [] };\n        blocks.push(cur);\n      } else {\n        if (po && !cur.po) cur.po = po;\n        if (appt && !cur.appt) cur.appt = appt;\n        if (fc && !cur.fc) cur.fc = fc;\n        if (st && !cur.status) cur.status = st;\n      }\n    }\n    if (cur && (asin || sku || title)) {\n      var copy = row.slice();\n      if (cPo >= 0 && !copy[cPo] && cur.po) copy[cPo] = cur.po;\n      if (cAppt >= 0 && !copy[cAppt] && cur.appt) copy[cAppt] = cur.appt;\n      cur.rows.push(copy);\n    }\n  }\n  return { headers: hdr, blocks: blocks };\n}\n\nfunction jsonOut_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n";
+  const LS_URL_KEY  = "ivp_amz_sheet_url_v1";
+  const FB_URL_PATH = "ivp_v14/settings/amazonSheetUrl";
+  const AMZ_LOG_KEY = "ivp_amz_record_log_v1";
+  const AMZ_LOG_FB  = "ivp_v14/amazonRecordLog";
+  const COL_PREF_KEY = "ivp_amz_cols_v1";
+  const APPS_SCRIPT_TEMPLATE = "function doGet(e) {\n  try {\n    var p = (e && e.parameter) ? e.parameter : {};\n    var action = (p.action || \"fetch\").toLowerCase();\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    var monthTabs = getMonthTabs_(ss);\n\n    if (action === \"ping\") {\n      return jsonOut_({\n        ok: true,\n        sheetName: ss.getName(),\n        tabs: monthTabs.map(function(t) { return t.name; })\n      });\n    }\n\n    var qRaw = String(p.q || p.po || p.appt || \"\").trim();\n    var monthHint = String(p.month || \"\").trim();\n    var orderedTabs = orderTabsByMonth_(monthTabs, monthHint);\n\n    if (!qRaw) return jsonOut_({ ok: false, error: \"PO Number ya Appointment ID missing hai.\" });\n\n    var qNorm = normKey_(qRaw);\n    for (var i = 0; i < orderedTabs.length; i++) {\n      var tab = orderedTabs[i];\n      var data = extractBlocksFromSheet_(tab.sheet);\n      var matchedBlocks = data.blocks.filter(function(b) {\n        var bp = normKey_(b.po), ba = normKey_(b.appt);\n        return (bp && (bp === qNorm || bp.indexOf(qNorm) !== -1 || qNorm.indexOf(bp) !== -1)) ||\n               (ba && (ba === qNorm || ba.indexOf(qNorm) !== -1 || qNorm.indexOf(ba) !== -1));\n      });\n      if (matchedBlocks.length > 0) {\n        var outRows = [data.headers];\n        matchedBlocks.forEach(function(b, idx) {\n          if (idx > 0) outRows.push([]);\n          b.rows.forEach(function(r) { outRows.push(r); });\n        });\n        return jsonOut_({\n          ok: true, tabName: tab.name, query: qRaw,\n          matchedPos: matchedBlocks.map(function(b) { return b.po; }),\n          matchedAppts: matchedBlocks.map(function(b) { return b.appt; }),\n          fc: matchedBlocks[0].fc, status: matchedBlocks[0].status, rows: outRows\n        });\n      }\n    }\n    return jsonOut_({\n      ok: false,\n      error: '\"' + qRaw + '\" kisi bhi tab (' + orderedTabs.slice(0, 8).map(function(t){return t.name;}).join(\", \") + ') me nahi mila.'\n    });\n  } catch (err) {\n    return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });\n  }\n}\nfunction normKey_(s) { return String(s || \"\").toUpperCase().replace(/[^A-Z0-9]/g, \"\"); }\nfunction parseMonthName_(name) {\n  var m = String(name || \"\").trim().match(/^(jan|feb|mar|apr|may|jun|june|jul|july|aug|sep|sept|oct|nov|dec)[a-z]*[\\s\\-_]*(\\d{2,4})(?:[\\s\\-_]+(tez|fc))?/i);\n  if (!m) return null;\n  var map = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };\n  var mon = map[m[1].toLowerCase().slice(0, 3)], yr = parseInt(m[2], 10);\n  if (yr < 100) yr += 2000;\n  return { month: mon, year: yr, type: (m[3] || \"\").toUpperCase(), sortKey: yr * 100 + mon };\n}\nfunction getMonthTabs_(ss) {\n  var list = [];\n  ss.getSheets().forEach(function(sh) {\n    var info = parseMonthName_(sh.getName());\n    if (info) list.push({ name: sh.getName(), sheet: sh, sortKey: info.sortKey, type: info.type });\n  });\n  return list.sort(function(a, b) { return b.sortKey - a.sortKey; });\n}\nfunction orderTabsByMonth_(monthTabs, hint) {\n  if (!hint || hint.toLowerCase() === \"auto\") return monthTabs;\n  var exact = monthTabs.filter(function(t) { return t.name.toLowerCase() === hint.toLowerCase(); });\n  if (exact.length) return exact.concat(monthTabs.filter(function(t) { return t.name !== exact[0].name; }));\n  var parsed = parseMonthName_(hint);\n  if (!parsed) {\n    var dm = hint.match(/^(\\d{1,2})[-\\/](\\d{4})$/) || hint.match(/^(\\d{4})[-\\/](\\d{1,2})$/);\n    if (dm) {\n      var a = parseInt(dm[1], 10), b = parseInt(dm[2], 10);\n      parsed = a > 31 ? { sortKey: a * 100 + b } : { sortKey: b * 100 + a };\n    }\n  }\n  if (!parsed) return monthTabs;\n  return monthTabs.slice().sort(function(x, y) {\n    return Math.abs(x.sortKey - parsed.sortKey) - Math.abs(y.sortKey - parsed.sortKey) || (y.sortKey - x.sortKey);\n  });\n}\nfunction extractBlocksFromSheet_(sheet) {\n  var vals = sheet.getDataRange().getDisplayValues();\n  var hdrIdx = -1;\n  for (var i = 0; i < Math.min(vals.length, 15); i++) {\n    var r = vals[i].map(function(c) { return String(c || \"\").trim().toLowerCase(); });\n    var score = (r.indexOf(\"asin\") !== -1 ? 2 : 0) +\n                (r.indexOf(\"sku\") !== -1 || r.indexOf(\"amazon sku\") !== -1 ? 2 : 0) +\n                (r.some(function(x){ return x.indexOf(\"invoice cost\") !== -1; }) ? 2 : 0) +\n                (r.some(function(x){ return x.indexOf(\"sent qty\") !== -1 || x.indexOf(\"po qty\") !== -1; }) ? 2 : 0);\n    if (score >= 4) { hdrIdx = i; break; }\n  }\n  if (hdrIdx < 0) return { headers: [], blocks: [] };\n  var hdr = vals[hdrIdx].map(function(c) { return String(c || \"\").trim(); });\n  var low = hdr.map(function(c) { return c.toLowerCase(); });\n  var cAppt = low.findIndex(function(h) { return h === \"appointment id\" || h.indexOf(\"appt\") === 0; });\n  if (cAppt < 0) cAppt = 0;\n  var cStatus = low.indexOf(\"status\");\n  var cFc = low.findIndex(function(h) { return h === \"fc\" || h.indexOf(\"fulfillment\") !== -1; });\n  var cPo = low.findIndex(function(h) { return h === \"po\" || h === \"po name\" || h === \"po number\"; });\n  var cAsin = low.indexOf(\"asin\");\n  var cSku = low.findIndex(function(h) { return h === \"sku\" || h === \"amazon sku\"; });\n  var cTitle = low.findIndex(function(h) { return h === \"title\" || h === \"item name\" || h === \"description\"; });\n  var blocks = [], cur = null;\n  for (var r = hdrIdx + 1; r < vals.length; r++) {\n    var row = vals[r];\n    var appt = cAppt >= 0 ? String(row[cAppt] || \"\").trim() : \"\";\n    var po = cPo >= 0 ? String(row[cPo] || \"\").trim() : \"\";\n    var asin = cAsin >= 0 ? String(row[cAsin] || \"\").trim() : \"\";\n    var sku = cSku >= 0 ? String(row[cSku] || \"\").trim() : \"\";\n    var title = cTitle >= 0 ? String(row[cTitle] || \"\").trim() : \"\";\n    var fc = cFc >= 0 ? String(row[cFc] || \"\").trim() : \"\";\n    var st = cStatus >= 0 ? String(row[cStatus] || \"\").trim() : \"\";\n    if (!appt && !po && !asin && !sku && !title) { cur = null; continue; }\n    if (po || appt) {\n      if (!cur || (po && cur.po && normKey_(po) !== normKey_(cur.po)) || (appt && cur.appt && normKey_(appt) !== normKey_(cur.appt))) {\n        cur = { po: po, appt: appt, fc: fc, status: st, rows: [] };\n        blocks.push(cur);\n      } else {\n        if (po && !cur.po) cur.po = po;\n        if (appt && !cur.appt) cur.appt = appt;\n      }\n    }\n    if (cur && (asin || sku || title)) {\n      var copy = row.slice();\n      if (cPo >= 0 && !copy[cPo] && cur.po) copy[cPo] = cur.po;\n      if (cAppt >= 0 && !copy[cAppt] && cur.appt) copy[cAppt] = cur.appt;\n      cur.rows.push(copy);\n    }\n  }\n  return { headers: hdr, blocks: blocks };\n}\nfunction jsonOut_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}";
+
+  const sec = () => window.__ivpSec || {
+    esc, safeExcelCell: v => v,
+    isValidAppsScriptUrl: u => /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/i.test(String(u || "").trim())
+  };
+  const api = () => window.__ivpAuthAPI;
+  const isAdmin = () => api() ? api().isAdmin() : false;
+  const canExport = () => api() ? api().hasPerm("exportData") : true;
+  const canViewLog = () => api() ? api().hasPerm("viewLog") : true;
+  const canEditLog = () => api() ? api().hasPerm("editLog") : true;
+  const safeCell = v => sec().safeExcelCell(v);
+  const getDb = () => (window.firebase && firebase.apps && firebase.apps.length) ? firebase.database() : null;
+
+  const AMZ_COLS = [
+    { idx: 0, label: "#", def: true },
+    { idx: 1, label: "Sheet SKU / ASIN", def: true },
+    { idx: 2, label: "DC SKU & Match", def: true },
+    { idx: 3, label: "Item Description", def: true },
+    { idx: 4, label: "PO / Sent Qty", def: true },
+    { idx: 5, label: "DC Qty", def: true },
+    { idx: 6, label: "Sheet Rate", def: true },
+    { idx: 7, label: "DC Rate", def: true },
+    { idx: 8, label: "Base Diff", def: true },
+    { idx: 9, label: "GST %", def: true },
+    { idx: 10, label: "HSN (Sheet / DC)", def: false },
+    { idx: 11, label: "Predicted Total", def: true },
+    { idx: 12, label: "Audit Status & Issues", def: true }
+  ];
+
+  let visibleCols = {};
+  try { visibleCols = JSON.parse(localStorage.getItem(COL_PREF_KEY) || "{}"); } catch (e) {}
+  AMZ_COLS.forEach(c => { if (typeof visibleCols[c.idx] !== "boolean") visibleCols[c.idx] = c.def; });
+
+  let amzLogRows = [];
+  let amzLogEditId = null;
+  try { amzLogRows = JSON.parse(localStorage.getItem(AMZ_LOG_KEY) || "[]") || []; } catch (e) {}
 
   const state = {
-    sheetUrl: localStorage.getItem(LS_URL_KEY) || "",
-    sheetName: "",
-    monthTabs: [],
-    allPoGroups: new Map(), // poName -> { poName, apptId, fc, status, items:[] }
-    selectedPo: "",
-    sheetSource: "",
-    dc: null,               // { meta, items, fileName }
-    audit: null,
-    filter: "all",
-    q: ""
+    sheetUrl: sec().isValidAppsScriptUrl(localStorage.getItem(LS_URL_KEY) || "") ? localStorage.getItem(LS_URL_KEY) : "",
+    sheetName: "", monthTabs: [],
+    allPoGroups: new Map(), selectedPo: "", sheetSource: "",
+    dc: null, audit: null, filter: "all", q: ""
   };
 
-  // Sync live Google Sheet Web App URL via Firebase so all team users get it automatically
-  function initCloudUrlSync() {
-    try {
-      if (window.firebase && firebase.apps && firebase.apps.length) {
-        firebase.database().ref(FB_PATH).on("value", snap => {
-          const val = String(snap.val() || "").trim();
-          if (val && val !== state.sheetUrl) {
-            state.sheetUrl = val;
-            try { localStorage.setItem(LS_URL_KEY, val); } catch (e) {}
-            const inp = document.getElementById("amzUrlInput");
-            if (inp) inp.value = val;
-            pingSheetUrl(true);
-          }
-        });
-      }
-    } catch (e) {}
+  function persistAmzLog(pushCloud) {
+    try { localStorage.setItem(AMZ_LOG_KEY, JSON.stringify(amzLogRows)); } catch (e) {}
+    const cnt = document.getElementById("amzLogCnt");
+    if (cnt) cnt.textContent = amzLogRows.length;
+    if (pushCloud && canEditLog() && getDb()) {
+      getDb().ref(AMZ_LOG_FB).set({ updatedAt: Date.now(), rows: amzLogRows }).catch(() => {});
+    }
   }
 
-  function saveUrlToCloud(url) {
-    try {
-      if (window.firebase && firebase.apps && firebase.apps.length) {
-        firebase.database().ref(FB_PATH).set(url).catch(() => {});
+  function initCloudSync() {
+    const db = getDb();
+    if (!db) return;
+    db.ref(FB_URL_PATH).on("value", snap => {
+      const val = String(snap.val() || "").trim();
+      if (val && sec().isValidAppsScriptUrl(val) && val !== state.sheetUrl) {
+        state.sheetUrl = val;
+        try { localStorage.setItem(LS_URL_KEY, val); } catch (e) {}
+        const inp = document.getElementById("amzUrlInput");
+        if (inp) inp.value = val;
+        pingSheetUrl(true);
       }
-    } catch (e) {}
+    });
+    db.ref(AMZ_LOG_FB).on("value", snap => {
+      const val = snap.val();
+      if (val && Array.isArray(val.rows)) {
+        amzLogRows = val.rows.filter(Boolean);
+        persistAmzLog(false);
+        if (document.getElementById("amzLogDialog")?.open) renderAmzLogTable();
+      }
+    });
   }
 
-  const AMZ_STOP = new Set([
-    "ugaoo","for","with","and","the","of","in","to","a","an","plants","plant",
-    "home","garden","indoor","outdoor","live","all","pack","set","pcs","piece",
-    "pieces","color","colour","pot","pots","planter","planters"
-  ]);
-
+  const AMZ_STOP = new Set(["ugaoo","for","with","and","the","of","in","to","a","an","plants","plant","home","garden","indoor","outdoor","live","all","pack","set","pcs","piece","pieces","color","colour","pot","pots","planter","planters"]);
   function skuVariants(s) {
     const raw = String(s || "").trim().toUpperCase();
     const alnum = raw.replace(/[^A-Z0-9]/g, "");
     const set = new Set();
     if (alnum) set.add(alnum);
-    const noDashNum = raw.replace(/-\d+$/, "").replace(/[^A-Z0-9]/g, "");
-    if (noDashNum) set.add(noDashNum);
+    const noDash = raw.replace(/-\d+$/, "").replace(/[^A-Z0-9]/g, "");
+    if (noDash) set.add(noDash);
     if (alnum.endsWith("GR") && alnum.length > 4) set.add(alnum.slice(0, -2));
     if (alnum.startsWith("UG") && alnum.length > 4) set.add("NU" + alnum.slice(2));
     if (alnum.startsWith("NU") && alnum.length > 4) set.add("UG" + alnum.slice(2));
     [...set].forEach(v => set.add(v.replace(/O/g, "0")));
     return set;
   }
-
   function normTokens(text) {
-    let t = String(text || "").toLowerCase();
-    t = t.replace(/sanke/g, "snake")
-         .replace(/teracotta/g, "terracotta")
-         .replace(/adaptor/g, "adapter")
-         .replace(/potting\s+soil/g, "garden soil mix")
-         .replace(/cow\s+dung\s+manure/g, "cow manure")
-         .replace(/litres|liter/g, "litre")
-         .replace(/\bgrm\b|\bgm\b/g, "g")
-         .replace(/(\d+)\s*(kg|g|ml|l|litre|inch|ft|m|meter|holes|cavities|layer)\b/g, "$1$2");
-    const m = t.match(/[a-z0-9]+/g) || [];
-    return new Set(m.filter(x => x.length > 1 && !AMZ_STOP.has(x)));
-  }
-
-  function extractMeasures(text) {
     let t = String(text || "").toLowerCase()
-      .replace(/\bgrm\b|\bgm\b/g, "g")
-      .replace(/litres|litre|liter/g, "l")
-      .replace(/meter/g, "m");
-    const m = t.match(/\b\d+(?:\.\d+)?\s*(?:kg|g|ml|l|inch|ft|m)\b/g) || [];
-    return new Set(m.map(x => x.replace(/\s+/g, "")));
+      .replace(/sanke/g, "snake").replace(/teracotta/g, "terracotta").replace(/adaptor/g, "adapter")
+      .replace(/potting\s+soil/g, "garden soil mix").replace(/cow\s+dung\s+manure/g, "cow manure")
+      .replace(/litres|liter/g, "litre").replace(/\bgrm\b|\bgm\b/g, "g")
+      .replace(/(\d+)\s*(kg|g|ml|l|litre|inch|ft|m|meter|holes|cavities|layer)\b/g, "$1$2");
+    return new Set((t.match(/[a-z0-9]+/g) || []).filter(x => x.length > 1 && !AMZ_STOP.has(x)));
   }
-
+  function extractMeasures(text) {
+    const t = String(text || "").toLowerCase().replace(/\bgrm\b|\bgm\b/g, "g").replace(/litres|litre|liter/g, "l").replace(/meter/g, "m");
+    return new Set((t.match(/\b\d+(?:\.\d+)?\s*(?:kg|g|ml|l|inch|ft|m)\b/g) || []).map(x => x.replace(/\s+/g, "")));
+  }
   function normHsn(v) {
     const d = digitsOnly(v);
-    if (!d) return "";
-    return d.length === 7 ? "0" + d : d;
+    return !d ? "" : (d.length === 7 ? "0" + d : d);
   }
-
-  // Extract "MM-YYYY" month hint from DC Date (e.g., "17-12-2026" -> "12-2026")
   function monthHintFromDcDate(dStr) {
     const m = String(dStr || "").match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
     if (!m) return "auto";
-    let yr = parseInt(m[3], 10);
-    if (yr < 100) yr += 2000;
+    let yr = parseInt(m[3], 10); if (yr < 100) yr += 2000;
     const mon = parseInt(m[2], 10);
-    if (mon >= 1 && mon <= 12) return `${mon}-${yr}`;
-    return "auto";
+    return (mon >= 1 && mon <= 12) ? `${mon}-${yr}` : "auto";
   }
 
-  // ---- Ping live Google Sheet Web App URL
   async function pingSheetUrl(silent) {
-    const bar = document.getElementById("amzConnBar");
-    const st = document.getElementById("amzConnText");
-    const mSel = document.getElementById("amzMonthSelect");
-    if (!state.sheetUrl) {
+    const bar = document.getElementById("amzConnBar"), st = document.getElementById("amzConnText"), mSel = document.getElementById("amzMonthSelect");
+    if (!state.sheetUrl || !sec().isValidAppsScriptUrl(state.sheetUrl)) {
       if (bar) bar.classList.remove("live");
-      if (st) st.innerHTML = `⚪ <b>Google Sheet Link Not Connected</b> — Setup par click karke 1 baar Apps Script URL save karein (ya neeche paste/Excel use karein).`;
+      if (st) st.innerHTML = `⚪ <b>Google Sheet Link Not Connected</b> — Admin Setup se valid Apps Script URL save karein (ya Paste/Excel fallback use karein).`;
       return false;
     }
     if (st) st.textContent = "⏳ Connecting to Google Sheet...";
     try {
       const sep = state.sheetUrl.includes("?") ? "&" : "?";
-      const resp = await fetch(`${state.sheetUrl}${sep}action=ping`);
-      const data = await resp.json();
+      const data = await (await fetch(`${state.sheetUrl}${sep}action=ping`)).json();
       if (!data || !data.ok) throw new Error(data && data.error ? data.error : "Invalid response");
-      state.sheetName = data.sheetName || "Amazon Google Sheet";
+      state.sheetName = data.sheetName || "Amazon PO Details";
       state.monthTabs = Array.isArray(data.tabs) ? data.tabs : [];
       if (bar) bar.classList.add("live");
-      if (st) st.innerHTML = `🟢 <b>Connected:</b> ${esc(state.sheetName)} · Auto-detected <b>${state.monthTabs.length} month tab(s)</b> (${esc(state.monthTabs.slice(0, 4).join(", "))}${state.monthTabs.length > 4 ? "…" : ""})`;
-      if (mSel) {
-        mSel.innerHTML = `<option value="auto">Auto-Detect Month</option>` +
-          state.monthTabs.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
-      }
+      if (st) st.innerHTML = `🟢 <b>Connected:</b> ${esc(state.sheetName)} · Auto-detected <b>${state.monthTabs.length} tab(s)</b> (${esc(state.monthTabs.slice(0, 6).join(", "))})`;
+      if (mSel) mSel.innerHTML = `<option value="auto">Auto-Detect Month</option>` + state.monthTabs.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
       if (!silent && window.ugToast) ugToast(`🟢 Connected to ${state.sheetName}!`);
       return true;
     } catch (err) {
@@ -6780,34 +7001,22 @@ maybeRun();
     }
   }
 
-  // ---- Fetch PO / Appointment ID live from Google Sheet
   async function fetchFromLiveSheet(query, monthHintOverride) {
-    const q = clean(query || "");
-    const st = document.getElementById("amzSheetStatus");
-    if (!state.sheetUrl) {
-      st.innerHTML = `<span class="amz-diff-warn">⚠️ Live Sheet URL connected nahi hai. Upar "⚙️ Sheet Link Setup" me URL save karein ya neeche Paste/Excel use karein.</span>`;
+    const q = clean(query || ""), st = document.getElementById("amzSheetStatus");
+    if (!state.sheetUrl || !sec().isValidAppsScriptUrl(state.sheetUrl)) {
+      st.innerHTML = `<span class="amz-diff-warn">⚠️ Live Sheet URL connected nahi hai. Admin se URL connect karwayein ya Paste/Excel use karein.</span>`;
       return false;
     }
-    if (!q) {
-      st.innerHTML = `<span class="amz-diff-warn">PO Number ya Appointment ID enter karein.</span>`;
-      return false;
-    }
-    const selMonth = document.getElementById("amzMonthSelect") ? document.getElementById("amzMonthSelect").value : "auto";
+    if (!q) { st.innerHTML = `<span class="amz-diff-warn">PO Number ya Appointment ID enter karein.</span>`; return false; }
+    const selMonth = document.getElementById("amzMonthSelect")?.value || "auto";
     const monthParam = (monthHintOverride && selMonth === "auto") ? monthHintOverride : selMonth;
-    st.innerHTML = `⏳ Fetching <b>${esc(q)}</b> from Google Sheet (${esc(monthParam === "auto" ? "Auto-Detect Month" : monthParam)})...`;
+    st.innerHTML = `⏳ Fetching <b>${esc(q)}</b> (${esc(monthParam === "auto" ? "Auto-Detect Month" : monthParam)})...`;
     try {
       const sep = state.sheetUrl.includes("?") ? "&" : "?";
-      const url = `${state.sheetUrl}${sep}action=fetch&q=${encodeURIComponent(q)}&month=${encodeURIComponent(monthParam)}`;
-      const resp = await fetch(url);
-      const data = await resp.json();
-      if (!data || !data.ok) {
-        st.innerHTML = `<span class="amz-diff-bad">❌ ${esc(data && data.error ? data.error : "Data nahi mila")}</span>`;
-        return false;
-      }
+      const data = await (await fetch(`${state.sheetUrl}${sep}action=fetch&q=${encodeURIComponent(q)}&month=${encodeURIComponent(monthParam)}`)).json();
+      if (!data || !data.ok) { st.innerHTML = `<span class="amz-diff-bad">❌ ${esc(data && data.error ? data.error : "Data nahi mila")}</span>`; return false; }
       parseAmazonSheetGrid(data.rows, `Live Sheet [${data.tabName}]`);
-      refreshPoDropdown();
-      runAudit();
-      if (window.ugToast) ugToast(`✅ Fetched ${q} from "${data.tabName}" (${data.rows.length - 1} items)`);
+      refreshPoDropdown(); runAudit();
       return true;
     } catch (err) {
       st.innerHTML = `<span class="amz-diff-bad">❌ Fetch failed: ${esc(err.message)}</span>`;
@@ -6815,124 +7024,72 @@ maybeRun();
     }
   }
 
-  // ---- Parse 2D array (from Live Sheet, Excel, CSV, or Paste) into PO groups
   function parseAmazonSheetGrid(rows, sourceLabel) {
     if (!rows || !rows.length) throw new Error("Sheet me koi data nahi mila.");
-
     let hdrIdx = -1;
     for (let i = 0; i < Math.min(rows.length, 15); i++) {
       const r = (rows[i] || []).map(c => clean(String(c == null ? "" : c)).toLowerCase());
-      const score =
-        (r.some(x => x === "asin") ? 2 : 0) +
-        (r.some(x => x === "sku" || x === "amazon sku") ? 2 : 0) +
-        (r.some(x => x.includes("invoice cost")) ? 2 : 0) +
-        (r.some(x => x.includes("sent qty") || x.includes("po qty")) ? 2 : 0) +
-        (r.some(x => x === "gst" || x === "hsn" || x === "total") ? 1 : 0);
+      const score = (r.some(x => x === "asin") ? 2 : 0) + (r.some(x => x === "sku" || x === "amazon sku") ? 2 : 0) +
+                    (r.some(x => x.includes("invoice cost")) ? 2 : 0) + (r.some(x => x.includes("sent qty") || x.includes("po qty")) ? 2 : 0) +
+                    (r.some(x => x === "gst" || x === "hsn" || x === "total") ? 1 : 0);
       if (score >= 4) { hdrIdx = i; break; }
     }
-
-    const col = {};
-    let startRow = 0;
+    const col = {}; let startRow = 0;
     if (hdrIdx >= 0) {
       const hdr = rows[hdrIdx].map(c => clean(String(c == null ? "" : c)).toLowerCase());
-      const findCol = (preds) => hdr.findIndex(h => preds.some(p => typeof p === "string" ? h === p : p.test(h)));
-      col.appt   = findCol(["appointment id", /^appt/]);
-      if (col.appt < 0) col.appt = 0;
-      col.status = findCol(["status"]);
-      col.fc     = findCol(["fc", /fulfillment/]);
-      col.po     = findCol(["po", "po name", "po number", "po no"]);
-      col.asin   = findCol(["asin"]);
-      col.sku    = findCol(["amazon sku", "sku", "model number"]);
-      col.title  = findCol(["title", "item name", "description", "product name"]);
-      col.poQty  = findCol(["po qty", "quantity requested", "ordered qty"]);
-      col.sentQty= findCol(["sent qty", "dispatch qty", "dc qty", "qty"]);
-      col.cost   = findCol(["invoice cost", "basic rate", "unit cost", "rate", "cost"]);
-      col.mrp    = findCol(["mrp"]);
-      col.gst    = findCol(["gst", "gst%", "gst %", "tax", "tax %"]);
-      col.hsn    = findCol(["hsn", "hsn code"]);
-      col.total  = findCol(["total", "total amount", "line total"]);
+      const f = preds => hdr.findIndex(h => preds.some(p => typeof p === "string" ? h === p : p.test(h)));
+      col.appt = f(["appointment id", /^appt/]); if (col.appt < 0) col.appt = 0;
+      col.status = f(["status"]); col.fc = f(["fc", /fulfillment/]);
+      col.po = f(["po", "po name", "po number", "po no"]); col.asin = f(["asin"]);
+      col.sku = f(["amazon sku", "sku", "model number"]); col.title = f(["title", "item name", "description", "product name"]);
+      col.poQty = f(["po qty", "quantity requested", "ordered qty"]); col.sentQty = f(["sent qty", "dispatch qty", "dc qty", "qty"]);
+      col.cost = f(["invoice cost", "basic rate", "unit cost", "rate", "cost"]); col.mrp = f(["mrp"]);
+      col.gst = f(["gst", "gst%", "gst %", "tax", "tax %"]); col.hsn = f(["hsn", "hsn code"]); col.total = f(["total", "total amount", "line total"]);
       startRow = hdrIdx + 1;
     } else {
       let asinCol = -1;
       for (let i = 0; i < Math.min(rows.length, 10); i++) {
-        const r = rows[i] || [];
-        const idx = r.findIndex(c => /^B0[A-Z0-9]{8}$/i.test(clean(String(c == null ? "" : c))));
+        const idx = (rows[i] || []).findIndex(c => /^B0[A-Z0-9]{8}$/i.test(clean(String(c == null ? "" : c))));
         if (idx >= 0) { asinCol = idx; break; }
       }
-      if (asinCol >= 0) {
-        col.po = asinCol - 1; col.asin = asinCol; col.sku = asinCol + 1; col.title = asinCol + 2;
-        col.poQty = asinCol + 3; col.sentQty = asinCol + 5; col.cost = asinCol + 7;
-        col.mrp = asinCol + 8; col.gst = asinCol + 9; col.hsn = asinCol + 10; col.total = asinCol + 11;
-        col.appt = asinCol >= 8 ? asinCol - 8 : -1; col.fc = asinCol >= 5 ? asinCol - 5 : -1;
-        startRow = 0;
-      } else {
-        throw new Error("Headers (ASIN, SKU, Title, Sent Qty, Invoice Cost, GST, HSN, Total) nahi mile.");
-      }
+      if (asinCol < 0) throw new Error("Required headers (ASIN, SKU, Title, Invoice Cost, GST) nahi mile.");
+      col.po = asinCol - 1; col.asin = asinCol; col.sku = asinCol + 1; col.title = asinCol + 2;
+      col.poQty = asinCol + 3; col.sentQty = asinCol + 5; col.cost = asinCol + 7; col.mrp = asinCol + 8;
+      col.gst = asinCol + 9; col.hsn = asinCol + 10; col.total = asinCol + 11;
+      col.appt = asinCol >= 8 ? asinCol - 8 : -1; col.fc = asinCol >= 5 ? asinCol - 5 : -1;
     }
-
-    if (col.cost < 0 || (col.sku < 0 && col.title < 0)) {
-      throw new Error("Required columns (SKU/Title, Invoice Cost) sheet me nahi mile.");
-    }
+    if (col.cost < 0 || (col.sku < 0 && col.title < 0)) throw new Error("SKU/Title ya Invoice Cost column missing hai.");
 
     const groups = new Map();
-    let curPo = "", curAppt = "", curFc = "", curStatus = "";
-    let autoBlock = 1;
-
+    let curPo = "", curAppt = "", curFc = "", curStatus = "", autoBlock = 1;
     for (let r = startRow; r < rows.length; r++) {
       const row = rows[r] || [];
-      const get = (idx) => (idx >= 0 && idx < row.length && row[idx] != null) ? clean(String(row[idx])) : "";
+      const get = idx => (idx >= 0 && idx < row.length && row[idx] != null) ? clean(String(row[idx])) : "";
+      const poVal = get(col.po), apptVal = get(col.appt), asin = get(col.asin).toUpperCase(), sku = get(col.sku).toUpperCase(), title = get(col.title);
+      const cost = parseNum(get(col.cost)), poQty = parseNum(get(col.poQty)), sentRaw = parseNum(get(col.sentQty));
+      const sentQty = sentRaw != null ? sentRaw : (poQty != null ? poQty : 0);
+      const mrp = parseNum(get(col.mrp)), gstRaw = parseNum(get(col.gst));
+      const gst = gstRaw != null ? (gstRaw > 0 && gstRaw < 1 ? round2(gstRaw * 100) : gstRaw) : 0;
+      const hsn = get(col.hsn), total = parseNum(get(col.total));
 
-      const poVal = get(col.po);
-      const apptVal = get(col.appt);
-      const asin  = get(col.asin).toUpperCase();
-      const sku   = get(col.sku).toUpperCase();
-      const title = get(col.title);
-      const cost  = parseNum(get(col.cost));
-      const poQty = parseNum(get(col.poQty));
-      const sentQtyRaw = parseNum(get(col.sentQty));
-      const sentQty = sentQtyRaw != null ? sentQtyRaw : (poQty != null ? poQty : 0);
-      const mrp   = parseNum(get(col.mrp));
-      const gstRaw = parseNum(get(col.gst));
-      const gst   = gstRaw != null ? (gstRaw > 0 && gstRaw < 1 ? round2(gstRaw * 100) : gstRaw) : 0;
-      const hsn   = get(col.hsn);
-      const total = parseNum(get(col.total));
-
-      const isBlank = !poVal && !asin && !sku && !title && cost == null;
-      if (isBlank) { curPo = ""; curAppt = ""; curFc = ""; curStatus = ""; continue; }
-
+      if (!poVal && !asin && !sku && !title && cost == null) { curPo = ""; curAppt = ""; curFc = ""; curStatus = ""; continue; }
       if (poVal && !/^po(\s*name)?$/i.test(poVal)) {
-        curPo = poVal.toUpperCase();
-        curAppt = apptVal || curAppt;
-        curFc = get(col.fc) || curFc;
-        curStatus = get(col.status) || curStatus;
-      } else if (apptVal && !curAppt && /^\d{8,15}$/.test(apptVal.replace(/\D/g, ""))) {
-        curAppt = apptVal;
-      }
-
+        curPo = poVal.toUpperCase(); curAppt = apptVal || curAppt; curFc = get(col.fc) || curFc; curStatus = get(col.status) || curStatus;
+      } else if (apptVal && !curAppt && /^\d{8,15}$/.test(apptVal.replace(/\D/g, ""))) curAppt = apptVal;
       if (!sku && !asin && !title) continue;
-      if (/^(total|grand total|subtotal)$/i.test(title) || /^(total|grand total)$/i.test(sku)) continue;
-      if (cost == null && total == null) continue;
+      if (/^(total|grand total|subtotal)$/i.test(title) || /^(total|grand total)$/i.test(sku) || (cost == null && total == null)) continue;
 
       const poKey = curPo || `PO_BLOCK_${autoBlock}`;
-      if (!groups.has(poKey)) {
-        groups.set(poKey, { poName: poKey, apptId: curAppt, fc: curFc, status: curStatus, items: [] });
-        if (!curPo) autoBlock++;
-      }
+      if (!groups.has(poKey)) { groups.set(poKey, { poName: poKey, apptId: curAppt, fc: curFc, status: curStatus, items: [] }); if (!curPo) autoBlock++; }
       groups.get(poKey).items.push({
         rowNum: r + 1, poName: poKey, asin, sku, title,
-        poQty: poQty != null ? poQty : sentQty,
-        sentQty, cost: cost != null ? cost : 0, mrp: mrp != null ? mrp : null,
-        gst, hsnRaw: hsn, hsn: normHsn(hsn),
-        sheetTotal: total != null ? round2(total) : null
+        poQty: poQty != null ? poQty : sentQty, sentQty, cost: cost != null ? cost : 0, mrp, gst,
+        hsnRaw: hsn, hsn: normHsn(hsn), sheetTotal: total != null ? round2(total) : null
       });
     }
-
     for (const [k, g] of groups.entries()) { if (!g.items.length) groups.delete(k); }
     if (!groups.size) throw new Error("Koi valid Amazon PO item rows nahi mili.");
-
-    state.allPoGroups = groups;
-    state.sheetSource = sourceLabel;
-    autoSelectPo();
+    state.allPoGroups = groups; state.sheetSource = sourceLabel; autoSelectPo();
   }
 
   function autoSelectPo() {
@@ -6940,18 +7097,13 @@ maybeRun();
     if (!keys.length) { state.selectedPo = ""; return; }
     const dcRef = state.dc ? normId(state.dc.meta.po_number_ref || "") : "";
     if (dcRef) {
-      const hit = keys.find(k => {
-        const nk = normId(k);
-        return nk && (nk === dcRef || dcRef.includes(nk) || nk.includes(dcRef));
-      });
+      const hit = keys.find(k => { const nk = normId(k); return nk && (nk === dcRef || dcRef.includes(nk) || nk.includes(dcRef)); });
       if (hit) { state.selectedPo = hit; return; }
     }
-    if (!state.selectedPo || !state.allPoGroups.has(state.selectedPo)) {
-      state.selectedPo = keys[0];
-    }
+    if (!state.selectedPo || !state.allPoGroups.has(state.selectedPo)) state.selectedPo = keys[0];
   }
 
-  // ---- Parse Delivery Challan PDF
+  // ===== POINT 2: EXTRACT CUSTOMER, SITE NAME, ADDRESS, GSTIN & ADDRESS CODE =====
   async function parseAmazonDC(file) {
     const { pages, text } = await readPdf(file);
     if (docKind(text) === "po") throw new Error("Ye Delivery Challan nahi, PO PDF lagta hai. DC PDF upload karein.");
@@ -6960,8 +7112,12 @@ maybeRun();
       dc_date: /\bDate\s*:\s*([0-9\-\/]+)/i,
       po_number_ref: /(?:Amazon\s*Tez[_\-\s:]*|P\.O\.\s*Number\s*:?\s*|\bPO\s*(?:Number|No\.?|:-?)\s*:?\s*)([0-9A-Za-z]{6,16})/i
     });
-    const cn = text.match(/Customer Name\s*:\s*([^\n]+)/i);
-    if (cn) meta.customer = clean(cn[1]);
+    const cn = text.match(/Customer Name\s*:\s*([^\n]+)/i); if (cn) meta.customer = clean(cn[1]);
+    const sn = text.match(/Site Name\s*:\s*([^\n]+)/i); if (sn) meta.site_name = clean(sn[1]);
+    const sa = text.match(/Site Add\w*\s*:([\s\S]{0,240}?)(?:Site GSTIN|Site GST State)/i);
+    if (sa) meta.site_address = clean(sa[1].replace(/\n/g, ", "));
+    const sg = text.match(/Site GSTIN\s*:\s*([0-9A-Z]{15})/i); if (sg) meta.site_gstin = sg[1].toUpperCase();
+    const sc = text.match(/\b(UG\d{3,5}(?:-[A-Z0-9]+)?|[A-Z]{3}\d)\b/); if (sc) meta.site_code = sc[1].toUpperCase();
 
     const items = [];
     for (const lines of pages) {
@@ -6982,8 +7138,7 @@ maybeRun();
         }
       }
       if (rows.length) {
-        const top = Math.max(...rows.map(r => r.y)) + 16;
-        const bottom = Math.min(...rows.map(r => r.y)) - 16;
+        const top = Math.max(...rows.map(r => r.y)) + 16, bottom = Math.min(...rows.map(r => r.y)) - 16;
         lines.forEach(line => {
           if (line.y > top || line.y < bottom || rows.some(r => Math.abs(r.y - line.y) <= 2.5)) return;
           const txt = line.items.map(i => i.text).join(" ").trim();
@@ -6997,9 +7152,7 @@ maybeRun();
           if (r.extra.length) {
             r.extra.push({ y: r.y, t: r.it.desc });
             r.it.descFull = clean(r.extra.filter(e => e.t).sort((p, q) => q.y - p.y).map(e => e.t).join(" "));
-          } else {
-            r.it.descFull = r.it.desc;
-          }
+          } else r.it.descFull = r.it.desc;
         });
       }
     }
@@ -7007,17 +7160,12 @@ maybeRun();
     return { meta, items, fileName: file.name };
   }
 
-  // ---- Core Audit Engine
   function runAudit() {
     const group = state.allPoGroups.get(state.selectedPo);
     if (!group || !state.dc) { state.audit = null; renderAuditUI(); return; }
+    const xlItems = group.items, dcItems = state.dc.items;
+    const dcUsed = new Set(), matchedMap = new Map();
 
-    const xlItems = group.items;
-    const dcItems = state.dc.items;
-    const dcUsed = new Set();
-    const matchedMap = new Map();
-
-    // Pass 1A: Exact SKU + (Qty OR Rate match)
     xlItems.forEach((xl, i) => {
       if (!xl.sku) return;
       for (let j = 0; j < dcItems.length; j++) {
@@ -7028,23 +7176,18 @@ maybeRun();
         }
       }
     });
-
-    // Pass 1B: Normalized SKU + (Qty OR Rate match)
     xlItems.forEach((xl, i) => {
       if (matchedMap.has(i) || !xl.sku) return;
       const v1 = skuVariants(xl.sku);
       for (let j = 0; j < dcItems.length; j++) {
         if (dcUsed.has(j)) continue;
-        const dc = dcItems[j];
-        const v2 = skuVariants(dc.item_code);
+        const dc = dcItems[j], v2 = skuVariants(dc.item_code);
         let shared = false; v1.forEach(k => { if (v2.has(k)) shared = true; });
         if (shared && (dc.dc_qty === xl.sentQty || Math.abs(dc.dc_rate - xl.cost) < 0.01)) {
           dcUsed.add(j); matchedMap.set(i, { dcIdx: j, how: "SKU Match", score: 0.98 }); break;
         }
       }
     });
-
-    // Pass 1C: Exact SKU with description overlap
     xlItems.forEach((xl, i) => {
       if (matchedMap.has(i) || !xl.sku) return;
       const t1 = normTokens(xl.title);
@@ -7054,136 +7197,76 @@ maybeRun();
         if (dc.item_code === xl.sku) {
           const t2 = normTokens(dc.descFull || dc.desc);
           let inter = 0; t1.forEach(w => { if (t2.has(w)) inter++; });
-          if (inter > 0 || !t1.size || !t2.size) {
-            dcUsed.add(j); matchedMap.set(i, { dcIdx: j, how: "SKU Exact", score: 0.95 }); break;
-          }
+          if (inter > 0 || !t1.size || !t2.size) { dcUsed.add(j); matchedMap.set(i, { dcIdx: j, how: "SKU Exact", score: 0.95 }); break; }
         }
       }
     });
-
-    // Pass 2: Secondary Description + Measure + Qty + Rate Global Best Match
     const pairs = [];
     xlItems.forEach((xl, i) => {
       if (matchedMap.has(i)) return;
-      const t1 = normTokens(xl.title);
-      const m1 = extractMeasures(xl.title);
+      const t1 = normTokens(xl.title), m1 = extractMeasures(xl.title);
       dcItems.forEach((dc, j) => {
         if (dcUsed.has(j)) return;
-        const t2 = normTokens(dc.descFull || dc.desc);
-        const m2 = extractMeasures(dc.descFull || dc.desc);
+        const t2 = normTokens(dc.descFull || dc.desc), m2 = extractMeasures(dc.descFull || dc.desc);
         let inter = 0; t1.forEach(w => { if (t2.has(w)) inter++; });
         const overlap = inter / Math.max(1, Math.min(t1.size || 1, t2.size || 1));
         let measBonus = 0;
-        if (m1.size && m2.size) {
-          let mHit = false; m1.forEach(x => { if (m2.has(x)) mHit = true; });
-          measBonus = mHit ? 0.25 : -0.35;
-        }
+        if (m1.size && m2.size) { let hit = false; m1.forEach(x => { if (m2.has(x)) hit = true; }); measBonus = hit ? 0.25 : -0.35; }
         const qtyBonus = dc.dc_qty === xl.sentQty ? 0.40 : 0;
-        const rateDiff = Math.abs(dc.dc_rate - xl.cost);
-        const rateBonus = rateDiff < 0.01 ? 0.25 : (rateDiff <= Math.max(5, 0.05 * xl.cost) ? 0.12 : 0);
+        const rd = Math.abs(dc.dc_rate - xl.cost);
+        const rateBonus = rd < 0.01 ? 0.25 : (rd <= Math.max(5, 0.05 * xl.cost) ? 0.12 : 0);
         const score = overlap + measBonus + qtyBonus + rateBonus;
-        if (score >= 0.45 && (overlap > 0 || (qtyBonus > 0 && rateBonus > 0))) {
-          pairs.push({ score, i, j, overlap });
-        }
+        if (score >= 0.45 && (overlap > 0 || (qtyBonus > 0 && rateBonus > 0))) pairs.push({ score, i, j, overlap });
       });
     });
     pairs.sort((a, b) => b.score - a.score);
-    pairs.forEach(p => {
-      if (matchedMap.has(p.i) || dcUsed.has(p.j)) return;
-      dcUsed.add(p.j);
-      matchedMap.set(p.i, { dcIdx: p.j, how: `Desc Match (${Math.round(p.overlap * 100)}%)`, score: p.score });
-    });
+    pairs.forEach(p => { if (!matchedMap.has(p.i) && !dcUsed.has(p.j)) { dcUsed.add(p.j); matchedMap.set(p.i, { dcIdx: p.j, how: `Desc Match (${Math.round(p.overlap * 100)}%)`, score: p.score }); } });
 
-    // HSN -> multiple GST slabs check
-    const hsnToGsts = new Map();
-    xlItems.forEach(xl => {
-      if (!xl.hsn) return;
-      if (!hsnToGsts.has(xl.hsn)) hsnToGsts.set(xl.hsn, new Set());
-      hsnToGsts.get(xl.hsn).add(xl.gst);
-    });
-    const hsnConflicts = new Set();
-    hsnToGsts.forEach((set, h) => { if (set.size > 1) hsnConflicts.add(h); });
-
-    const rows = [];
-    const gstSlabs = new Map();
+    const rows = [], gstSlabs = new Map(), alerts = [];
     let xlTaxableSum = 0, xlGstSum = 0, xlGrandSum = 0, xlCalcGrandSum = 0;
-    let predBaseSum = 0, predGstSum = 0, predGrandSum = 0;
-    let dcAmountSum = 0, xlSentQtySum = 0, xlPoQtySum = 0, dcQtySum = 0;
-    let rateErrCnt = 0, qtyErrCnt = 0, gstFormulaErrCnt = 0, shortShipCnt = 0, hsnWarnCnt = 0, unmatchedCnt = 0;
-    const alerts = [];
+    let predBaseSum = 0, predGstSum = 0, predGrandSum = 0, dcAmountSum = 0, xlSentQtySum = 0, xlPoQtySum = 0, dcQtySum = 0;
+    let rateErrCnt = 0, qtyErrCnt = 0, gstFormulaErrCnt = 0, shortShipCnt = 0, unmatchedCnt = 0;
 
     xlItems.forEach((xl, i) => {
-      const m = matchedMap.get(i);
-      const dc = m ? dcItems[m.dcIdx] : null;
-      const xlBase = round2(xl.sentQty * xl.cost);
-      const calcGst = round2(xlBase * (xl.gst / 100));
-      const calcTotal = round2(xlBase + calcGst);
+      const m = matchedMap.get(i), dc = m ? dcItems[m.dcIdx] : null;
+      const xlBase = round2(xl.sentQty * xl.cost), calcGst = round2(xlBase * (xl.gst / 100)), calcTotal = round2(xlBase + calcGst);
       const gstFormDiff = xl.sheetTotal != null ? round2(xl.sheetTotal - calcTotal) : 0;
-
-      // Predicted Invoice Value based on DC Qty × Sheet Basic Rate (Invoice Cost) + Sheet GST%
       const effQty = dc ? dc.dc_qty : 0;
-      const predBase = round2(effQty * xl.cost);
-      const predGst = round2(predBase * (xl.gst / 100));
-      const predTotal = round2(predBase + predGst);
+      const predBase = round2(effQty * xl.cost), predGst = round2(predBase * (xl.gst / 100)), predTotal = round2(predBase + predGst);
 
-      xlTaxableSum = round2(xlTaxableSum + xlBase);
-      xlGstSum = round2(xlGstSum + calcGst);
-      xlCalcGrandSum = round2(xlCalcGrandSum + calcTotal);
-      xlGrandSum = round2(xlGrandSum + (xl.sheetTotal != null ? xl.sheetTotal : calcTotal));
-      predBaseSum = round2(predBaseSum + predBase);
-      predGstSum = round2(predGstSum + predGst);
-      predGrandSum = round2(predGrandSum + predTotal);
-      xlSentQtySum += xl.sentQty;
-      xlPoQtySum += xl.poQty;
+      xlTaxableSum = round2(xlTaxableSum + xlBase); xlGstSum = round2(xlGstSum + calcGst);
+      xlCalcGrandSum = round2(xlCalcGrandSum + calcTotal); xlGrandSum = round2(xlGrandSum + (xl.sheetTotal != null ? xl.sheetTotal : calcTotal));
+      predBaseSum = round2(predBaseSum + predBase); predGstSum = round2(predGstSum + predGst); predGrandSum = round2(predGrandSum + predTotal);
+      xlSentQtySum += xl.sentQty; xlPoQtySum += xl.poQty;
 
       const slab = gstSlabs.get(xl.gst) || { gst: xl.gst, items: 0, qty: 0, taxable: 0, gstAmt: 0, total: 0 };
       slab.items += 1; slab.qty += effQty;
-      slab.taxable = round2(slab.taxable + predBase);
-      slab.gstAmt = round2(slab.gstAmt + predGst);
-      slab.total = round2(slab.total + predTotal);
+      slab.taxable = round2(slab.taxable + predBase); slab.gstAmt = round2(slab.gstAmt + predGst); slab.total = round2(slab.total + predTotal);
       gstSlabs.set(xl.gst, slab);
 
-      const flags = [];
-      let sev = "ok";
-
+      const flags = []; let sev = "ok";
       if (!dc) {
-        unmatchedCnt++; sev = "err";
-        flags.push("DC me item nahi mila (Not Shipped / Unmatched)");
+        unmatchedCnt++; sev = "err"; flags.push("DC me item nahi mila (Not Shipped / Unmatched)");
       } else {
         const dcAmt = round2(dc.dc_amount != null ? dc.dc_amount : dc.dc_qty * dc.dc_rate);
-        const rateDiff = round2(dc.dc_rate - xl.cost);
-        const qtyDiff = round2(dc.dc_qty - xl.sentQty);
-        const amtDiff = round2(dcAmt - predBase);
-        const amtDiffInclGst = round2(amtDiff * (1 + xl.gst / 100));
-
+        const rateDiff = round2(dc.dc_rate - xl.cost), qtyDiff = round2(dc.dc_qty - xl.sentQty);
+        const amtDiff = round2(dcAmt - predBase), amtDiffGst = round2(amtDiff * (1 + xl.gst / 100));
         if (Math.abs(rateDiff) >= 0.01) {
           rateErrCnt++; sev = "err";
-          flags.push(`Rate Error: Sheet ₹${xl.cost.toFixed(2)} vs DC ₹${dc.dc_rate.toFixed(2)} (${amtDiff > 0 ? "+" : ""}${fmtINR(amtDiff)} base / ${amtDiffInclGst > 0 ? "+" : ""}${fmtINR(amtDiffInclGst)} incl. ${xl.gst}% GST)`);
-          alerts.push(`Rate Error on ${xl.sku || xl.asin} (${(dc.descFull || xl.title).slice(0, 42)}): Sheet ₹${xl.cost.toFixed(2)} vs DC ₹${dc.dc_rate.toFixed(2)} × ${dc.dc_qty} = ${amtDiff > 0 ? "+" : ""}${fmtINR(amtDiff)} pre-tax (${amtDiffInclGst > 0 ? "+" : ""}${fmtINR(amtDiffInclGst)} incl. GST).`);
+          flags.push(`Rate Error: Sheet ₹${xl.cost.toFixed(2)} vs DC ₹${dc.dc_rate.toFixed(2)} (${amtDiff > 0 ? "+" : ""}${fmtINR(amtDiff)} base / ${amtDiffGst > 0 ? "+" : ""}${fmtINR(amtDiffGst)} incl. ${xl.gst}% GST)`);
+          alerts.push(`Rate Error on ${xl.sku || xl.asin} (${(dc.descFull || xl.title).slice(0, 42)}): Sheet ₹${xl.cost.toFixed(2)} vs DC ₹${dc.dc_rate.toFixed(2)} × ${dc.dc_qty} = ${amtDiff > 0 ? "+" : ""}${fmtINR(amtDiff)} base.`);
         }
         if (Math.abs(qtyDiff) >= 0.001) {
           qtyErrCnt++; sev = "err";
           flags.push(`DC Qty Diff: Sheet Sent ${fmtQty(xl.sentQty)} vs DC ${fmtQty(dc.dc_qty)}`);
-          alerts.push(`Qty Mismatch on ${xl.sku || xl.asin}: Sheet Sent Qty ${fmtQty(xl.sentQty)} vs DC Qty ${fmtQty(dc.dc_qty)}.`);
-        }
-        if (dc.hsn && xl.hsn && dc.hsn !== xl.hsn) {
-          hsnWarnCnt++; if (sev === "ok") sev = "warn";
-          flags.push(`HSN Mismatch: Sheet ${xl.hsnRaw || xl.hsn} vs DC ${dc.hsn_raw}`);
+          alerts.push(`Qty Mismatch on ${xl.sku || xl.asin}: Sheet Sent ${fmtQty(xl.sentQty)} vs DC ${fmtQty(dc.dc_qty)}.`);
         }
       }
-
       if (Math.abs(gstFormDiff) >= 0.05) {
         gstFormulaErrCnt++; sev = "err";
         flags.push(`Sheet Total/GST Error: Sheet ${fmtINR(xl.sheetTotal)} vs Calc ${fmtINR(calcTotal)} (Diff ${fmtINR(gstFormDiff)})`);
-        alerts.push(`GST/Total Formula Error on ${xl.sku || xl.asin}: Sheet Total ${fmtINR(xl.sheetTotal)} vs Expected ${fmtINR(calcTotal)}.`);
+        alerts.push(`GST/Total Formula Error on ${xl.sku || xl.asin}: Sheet ${fmtINR(xl.sheetTotal)} vs Expected ${fmtINR(calcTotal)}.`);
       }
-
-      if (hsnConflicts.has(xl.hsn)) {
-        hsnWarnCnt++; if (sev === "ok") sev = "warn";
-        const slabsStr = [...hsnToGsts.get(xl.hsn)].sort((a, b) => a - b).map(x => x + "%").join(" & ");
-        flags.push(`HSN ${xl.hsn} has conflicting GST slabs (${slabsStr})`);
-      }
-
       const shortQty = Math.max(0, round2(xl.poQty - effQty));
       if (shortQty > 0 && dc) {
         shortShipCnt++; if (sev === "ok") sev = "warn";
@@ -7194,8 +7277,7 @@ maybeRun();
         kind: "xl", sl: i + 1, xl, dc, how: m ? m.how : "Unmatched",
         xlBase, predBase, predGst, predTotal, calcGst, calcTotal, gstFormDiff,
         dcBase: dc ? round2(dc.dc_amount != null ? dc.dc_amount : dc.dc_qty * dc.dc_rate) : 0,
-        rateDiff: dc ? round2(dc.dc_rate - xl.cost) : null,
-        qtyDiff: dc ? round2(dc.dc_qty - xl.sentQty) : null,
+        rateDiff: dc ? round2(dc.dc_rate - xl.cost) : null, qtyDiff: dc ? round2(dc.dc_qty - xl.sentQty) : null,
         amtDiff: dc ? round2((dc.dc_amount != null ? dc.dc_amount : dc.dc_qty * dc.dc_rate) - predBase) : -xlBase,
         shortQty, sev, flags
       });
@@ -7203,11 +7285,10 @@ maybeRun();
 
     dcItems.forEach((dc, j) => {
       const amt = round2(dc.dc_amount != null ? dc.dc_amount : dc.dc_qty * dc.dc_rate);
-      dcAmountSum = round2(dcAmountSum + amt);
-      dcQtySum += dc.dc_qty || 0;
+      dcAmountSum = round2(dcAmountSum + amt); dcQtySum += dc.dc_qty || 0;
       if (!dcUsed.has(j)) {
         unmatchedCnt++;
-        alerts.push(`Extra item on DC not matched to Sheet: ${dc.item_code} (${dc.descFull || dc.desc}) — Qty ${dc.dc_qty}, Amt ${fmtINR(amt)}.`);
+        alerts.push(`Extra item on DC: ${dc.item_code} (${dc.descFull || dc.desc}) — Qty ${dc.dc_qty}, Amt ${fmtINR(amt)}.`);
         rows.push({
           kind: "dcOnly", sl: rows.length + 1, xl: null, dc, how: "DC Extra",
           xlBase: 0, predBase: 0, predGst: 0, predTotal: 0, calcGst: 0, calcTotal: 0, gstFormDiff: 0,
@@ -7217,13 +7298,7 @@ maybeRun();
       }
     });
 
-    hsnConflicts.forEach(h => {
-      const slabsStr = [...hsnToGsts.get(h)].sort((a, b) => a - b).map(x => x + "%").join(" & ");
-      alerts.push(`GST Slab Conflict on HSN ${h}: same HSN has multiple GST rates (${slabsStr}) in Sheet.`);
-    });
-
-    const dcPoRef = normId(state.dc.meta.po_number_ref || "");
-    const selPoNorm = normId(state.selectedPo);
+    const dcPoRef = normId(state.dc.meta.po_number_ref || ""), selPoNorm = normId(state.selectedPo);
     if (dcPoRef && selPoNorm && !selPoNorm.startsWith("POBLOCK") && dcPoRef !== selPoNorm && !dcPoRef.includes(selPoNorm) && !selPoNorm.includes(dcPoRef)) {
       alerts.unshift(`PO Number Warning: Selected Sheet PO (${state.selectedPo}) aur DC Remarks PO (${state.dc.meta.po_number_ref}) alag hain.`);
     }
@@ -7233,58 +7308,149 @@ maybeRun();
       gstSlabs: [...gstSlabs.values()].sort((a, b) => a.gst - b.gst),
       totals: {
         xlItems: xlItems.length, dcItems: dcItems.length, matched: matchedMap.size,
-        xlPoQtySum, xlSentQtySum, dcQtySum,
-        xlTaxableSum, predBaseSum, predGstSum, predGrandSum,
+        xlPoQtySum, xlSentQtySum, dcQtySum, xlTaxableSum, predBaseSum, predGstSum, predGrandSum,
         dcAmountSum, baseDiff: round2(dcAmountSum - predBaseSum),
-        xlGstSum, xlGrandSum, xlCalcGrandSum,
-        gstFormulaDiff: round2(xlGrandSum - xlCalcGrandSum),
-        rateErrCnt, qtyErrCnt, gstFormulaErrCnt, shortShipCnt, hsnWarnCnt, unmatchedCnt
+        xlGstSum, xlGrandSum, xlCalcGrandSum, gstFormulaDiff: round2(xlGrandSum - xlCalcGrandSum),
+        rateErrCnt, qtyErrCnt, gstFormulaErrCnt, shortShipCnt, unmatchedCnt
       },
       alerts
     };
     renderAuditUI();
+    if (window.__ivpLogActivity) window.__ivpLogActivity("pred", `Amazon Audit PO ${state.selectedPo}`, `DC: ${state.dc.meta.dc_number || "—"} · Pred: ${fmtINR(predGrandSum)} · Diff: ${fmtINR(round2(dcAmountSum - predBaseSum))}`);
   }
 
-  // ---- Build UI
+  function applyColVisibility() {
+    const tbl = document.getElementById("amzAuditTable");
+    if (!tbl) return;
+    tbl.querySelectorAll("tr").forEach(tr => {
+      [...tr.children].forEach((cell, i) => {
+        if (i in visibleCols) cell.style.display = visibleCols[i] ? "" : "none";
+      });
+    });
+  }
+
+  function ensureAmzLogDialog() {
+    if (document.getElementById("amzLogDialog")) return;
+    const d = document.createElement("dialog");
+    d.id = "amzLogDialog";
+    d.innerHTML = `
+      <div class="md-box">
+        <div class="md-head">
+          <h2>📋 Amazon Separate Record Log</h2>
+          <div class="actions">
+            <input type="search" id="amzLogSearch" placeholder="Search Appt ID, PO, DC, Invoice No...">
+            <button type="button" class="btn sm" id="amzLogExportBtn">📥 Download Excel</button>
+            <button type="button" class="btn quiet sm" id="amzLogCloseBtn">Close</button>
+          </div>
+        </div>
+        <div class="table-wrap md-table">
+          <table id="amzLogTable">
+            <thead>
+              <tr>
+                <th>#</th><th>Appointment ID</th><th>PO Number</th><th>Customer / FC</th>
+                <th class="num">PO Qty</th><th class="num">DC Qty</th><th>DC Date</th><th>DC Number</th>
+                <th class="num">Invoice Value</th><th>Invoice No</th><th>Invoice Date</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="amzLogTbody"></tbody>
+          </table>
+        </div>
+      </div>`;
+    document.body.appendChild(d);
+    document.getElementById("amzLogCloseBtn").addEventListener("click", () => { amzLogEditId = null; d.close(); });
+    document.getElementById("amzLogSearch").addEventListener("input", renderAmzLogTable);
+    document.getElementById("amzLogExportBtn").addEventListener("click", () => {
+      if (!canExport()) return;
+      const head = ["#", "Appointment ID", "PO Number", "Customer", "FC / Address Code", "PO Qty", "DC Qty", "DC Date", "DC Number", "Invoice Value", "Invoice No", "Invoice Date"];
+      const rows = amzLogRows.map((r, i) => [
+        i + 1, safeCell(r.apptId), safeCell(r.poNumber), safeCell(r.customer), safeCell(r.fc),
+        r.poQty, r.dcQty, safeCell(r.dcDate), safeCell(r.dcNumber), r.invoiceValue, safeCell(r.invoiceNo), safeCell(r.invoiceDate)
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head].concat(rows)), "Amazon Record Log");
+      XLSX.writeFile(wb, `Amazon_Record_Log_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    });
+    document.getElementById("amzLogTbody").addEventListener("click", e => {
+      if (!canEditLog()) return;
+      const ed = e.target.closest("[data-aed]"), sv = e.target.closest("[data-asv]"), cx = e.target.closest("[data-acx]"), dl = e.target.closest("[data-adl]");
+      if (ed) { amzLogEditId = ed.dataset.aed; renderAmzLogTable(); }
+      else if (cx) { amzLogEditId = null; renderAmzLogTable(); }
+      else if (sv) {
+        const tr = sv.closest("tr"), r = amzLogRows.find(x => x.id === sv.dataset.asv); if (!r) return;
+        tr.querySelectorAll("input[data-afld]").forEach(inp => {
+          const f = inp.dataset.afld;
+          r[f] = ["poQty", "dcQty", "invoiceValue"].includes(f) ? (parseNum(inp.value) || 0) : clean(inp.value);
+        });
+        amzLogEditId = null; persistAmzLog(true); renderAmzLogTable();
+        if (window.__ivpLogActivity) window.__ivpLogActivity("log", `Edited Amazon Log ${r.poNumber}`, `Inv: ${r.invoiceNo || "Pending"}`);
+      } else if (dl) {
+        const idx = amzLogRows.findIndex(x => x.id === dl.dataset.adl);
+        if (idx >= 0 && confirm("Ye Amazon record delete karna hai?")) {
+          const removed = amzLogRows.splice(idx, 1)[0];
+          persistAmzLog(true); renderAmzLogTable();
+          if (window.__ivpLogActivity && removed) window.__ivpLogActivity("log", `Deleted Amazon Log ${removed.poNumber}`, `DC: ${removed.dcNumber || ""}`);
+        }
+      }
+    });
+  }
+
+  function renderAmzLogTable() {
+    const tb = document.getElementById("amzLogTbody"); if (!tb) return;
+    const q = (document.getElementById("amzLogSearch")?.value || "").trim().toLowerCase();
+    const vis = amzLogRows.filter(r => !q || `${r.apptId} ${r.poNumber} ${r.dcNumber} ${r.customer} ${r.fc} ${r.invoiceNo} ${r.invoiceDate}`.toLowerCase().includes(q));
+    tb.innerHTML = vis.length ? vis.map((r, i) => {
+      if (amzLogEditId === r.id && canEditLog()) {
+        const inp = (f, t = "text") => `<input type="${t}" data-afld="${f}" value="${esc(r[f] || "")}">`;
+        return `<tr class="editing">
+          <td>${i + 1}</td><td>${inp("apptId")}</td><td>${inp("poNumber")}</td><td>${esc(r.customer || "")}<span class="amz-sub">${esc(r.fc || "")}</span></td>
+          <td>${inp("poQty")}</td><td>${inp("dcQty")}</td><td>${inp("dcDate")}</td><td>${inp("dcNumber")}</td>
+          <td>${inp("invoiceValue")}</td><td>${inp("invoiceNo")}</td><td>${inp("invoiceDate", "date")}</td>
+          <td><button type="button" class="sv-btn" data-asv="${esc(r.id)}">Save</button><button type="button" class="cx-btn" data-acx="1">Cancel</button></td>
+        </tr>`;
+      }
+      return `<tr>
+        <td>${i + 1}</td><td class="strong">${esc(r.apptId || "—")}</td><td class="strong">${esc(r.poNumber)}</td>
+        <td>${esc(r.customer || "—")}<span class="amz-sub">${esc(r.fc || "")}</span></td>
+        <td class="num">${fmtQty(r.poQty)}</td><td class="num">${fmtQty(r.dcQty)}</td><td>${esc(r.dcDate || "—")}</td><td>${esc(r.dcNumber || "—")}</td>
+        <td class="num strong">${fmtINR(r.invoiceValue)}</td><td class="strong">${esc(r.invoiceNo || "Pending")}</td><td>${esc(r.invoiceDate || "—")}</td>
+        <td><button type="button" class="edit-btn" data-aed="${esc(r.id)}">Edit</button><button type="button" class="del-btn" data-adl="${esc(r.id)}">Delete</button></td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="12" class="no-rows">Koi Amazon record abhi save nahi hua hai.</td></tr>`;
+  }
+
   function ensureUI() {
     if (!document.getElementById("openAmzAuditBtn")) {
       const tb = document.querySelector(".tb-r") || document.querySelector(".topbar-in");
       if (tb) {
         const btn = document.createElement("button");
-        btn.type = "button"; btn.id = "openAmzAuditBtn"; btn.className = "btn secondary";
-        btn.textContent = "🔍 Amazon Audit";
-        btn.title = "Amazon Now (Tez) Live Sheet Fetch + DC Amount & GST Audit";
+        btn.type = "button"; btn.id = "openAmzAuditBtn"; btn.className = "btn secondary"; btn.textContent = "🔍 Amazon Audit";
         btn.addEventListener("click", openDialog);
         const openLog = document.getElementById("openLog");
-        if (openLog && openLog.parentElement === tb) tb.insertBefore(btn, openLog);
-        else tb.appendChild(btn);
+        if (openLog && openLog.parentElement === tb) tb.insertBefore(btn, openLog); else tb.appendChild(btn);
       }
     }
-
     if (!document.getElementById("navAmzAudit")) {
       const nav = document.getElementById("ugSideNav");
       if (nav) {
         const nb = document.createElement("button");
-        nb.type = "button"; nb.className = "ug-nav-btn"; nb.id = "navAmzAudit";
-        nb.setAttribute("data-tip", "Amazon Live Audit");
-        nb.setAttribute("aria-label", "Amazon Live Audit");
+        nb.type = "button"; nb.className = "ug-nav-btn"; nb.id = "navAmzAudit"; nb.setAttribute("data-tip", "Amazon Live Audit");
         nb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M8 11h6M11 8v6"/></svg>`;
         nb.addEventListener("click", openDialog);
         const sep = nav.querySelector(".ug-nav-sep");
         if (sep) nav.insertBefore(nb, sep); else nav.appendChild(nb);
       }
     }
-
+    ensureAmzLogDialog();
     if (document.getElementById("amzAuditDialog")) return;
+
     const dlg = document.createElement("dialog");
     dlg.id = "amzAuditDialog";
-    dlg.setAttribute("aria-labelledby", "amzAuditTitle");
     dlg.innerHTML = `
       <div class="md-box">
         <div class="md-head">
           <div>
-            <h2 id="amzAuditTitle">🔍 Amazon Now (Tez) — Live Sheet Auto-Fetch &amp; DC Audit</h2>
-            <p class="md-stats" style="margin:2px 0 0;font-size:.82rem;">Bas DC PDF upload karein (ya PO / Appointment ID daalein) → Month auto-detect hokar Google Sheet se data fetch hoga aur Predicted Invoice Value + Errors highlight ho jayenge.</p>
+            <h2 id="amzAuditTitle">🔍 Amazon Now (Tez / FC) — Live Sheet Auto-Fetch &amp; DC Audit</h2>
+            <p class="md-stats" style="margin:2px 0 0;font-size:.82rem;">DC PDF upload karein → Month auto-detect hokar Google Sheet se data fetch hoga · Predicted Value, Qty/Rate/GST errors &amp; Separate Amazon Record Log.</p>
           </div>
           <div class="actions">
             <button type="button" class="btn quiet sm" id="amzClearBtn">Clear</button>
@@ -7294,95 +7460,80 @@ maybeRun();
 
         <div class="amz-conn-bar" id="amzConnBar">
           <span id="amzConnText">Checking Google Sheet connection...</span>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <button type="button" class="btn secondary sm" id="amzToggleSetupBtn">⚙️ Sheet Link Setup</button>
-          </div>
+          <button type="button" class="btn secondary sm admin-only" id="amzToggleSetupBtn">⚙️ Sheet Link Setup</button>
         </div>
 
-        <div class="amz-setup-box" id="amzSetupBox" hidden>
+        <div class="amz-setup-box admin-only" id="amzSetupBox" hidden>
           <div class="amz-card-head">
-            <strong>🔗 Live Google Sheet Web App URL (One-Time Setup)</strong>
+            <strong>🔗 Live Google Sheet Web App URL (Admin Only)</strong>
             <button type="button" class="btn quiet sm" id="amzCopyScriptBtn">📋 Copy Apps Script Code</button>
           </div>
-          <p style="margin:0;font-size:.8rem;color:var(--ink-2);">Apni <b>Ugaoo : Amazon Now (Tez)</b> Google Sheet me <b>Extensions → Apps Script</b> kholein, copied code paste karke <b>Deploy → Web app (Anyone)</b> karein, aur jo URL mile wo yahan paste karke Save kar dein (Admin save karega toh poori team ke liye auto-sync ho jayega).</p>
           <div class="amz-setup-row">
-            <input id="amzUrlInput" type="url" placeholder="https://script.google.com/macros/s/...../exec" value="${esc(state.sheetUrl)}">
+            <input id="amzUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(state.sheetUrl)}">
             <button type="button" class="btn sm" id="amzSaveUrlBtn">Save &amp; Connect</button>
           </div>
         </div>
 
         <div class="amz-inputs">
           <div class="amz-card">
-            <div class="amz-card-head">
-              <strong>1. Upload Delivery Challan PDF (Auto-Triggers Fetch!)</strong>
-              <span id="amzDcBadge" class="slot-badge">Required</span>
-            </div>
+            <div class="amz-card-head"><strong>1. Upload Delivery Challan PDF</strong><span id="amzDcBadge" class="slot-badge">Required</span></div>
             <label class="slot" id="amzDcSlot" data-state="empty" style="margin:0;flex:1;display:flex;flex-direction:column;justify-content:center;">
               <span class="slot-main" id="amzDcMain">Drop Delivery Challan PDF here or click to choose</span>
-              <span class="slot-sub" id="amzDcSub">DC upload karte hi Month + PO Number auto-detect hokar Google Sheet se data fetch ho jayega</span>
+              <span class="slot-sub" id="amzDcSub">Month + PO Number auto-detect hokar Sheet se fetch hoga</span>
               <input type="file" id="amzDcFile" accept=".pdf">
             </label>
           </div>
-
           <div class="amz-card">
-            <div class="amz-card-head">
-              <strong>2. Google Sheet PO Data (Auto-Fetch by PO / Appointment ID)</strong>
-              <button type="button" class="linkbtn" id="amzToggleFallbackBtn" style="font-size:.78rem;">Paste / Excel Fallback ▾</button>
-            </div>
+            <div class="amz-card-head"><strong>2. Google Sheet PO Data (PO / Appointment ID)</strong><button type="button" class="linkbtn" id="amzToggleFallbackBtn" style="font-size:.78rem;">Paste / Excel ▾</button></div>
             <div class="amz-fetch-bar">
-              <input id="amzLookupInput" type="text" placeholder="PO Number (e.g. 8TQIE4XK) ya Appointment ID (e.g. 104885074986)">
-              <select id="amzMonthSelect" class="amz-select" title="Month Tab">
-                <option value="auto">Auto-Detect Month</option>
-              </select>
+              <input id="amzLookupInput" type="text" placeholder="PO Number ya Appointment ID">
+              <select id="amzMonthSelect" class="amz-select"><option value="auto">Auto-Detect Month</option></select>
               <button type="button" class="btn sm" id="amzFetchBtn">⚡ Fetch Live</button>
             </div>
             <div class="amz-row-flex">
-              <span id="amzSheetStatus" style="font-size:.8rem;color:var(--ink-2);">DC upload karein ya PO / Appointment ID daal kar Fetch dabayein...</span>
-              <div id="amzPoPickWrap" hidden style="display:flex;align-items:center;gap:6px;">
-                <label for="amzPoSelect" style="font-size:.78rem;font-weight:700;color:var(--ink-2);">PO:</label>
-                <select id="amzPoSelect" class="amz-select"></select>
-              </div>
+              <span id="amzSheetStatus" style="font-size:.8rem;color:var(--ink-2);">DC upload karein ya Fetch dabayein...</span>
+              <div id="amzPoPickWrap" hidden style="display:flex;align-items:center;gap:6px;"><label for="amzPoSelect" style="font-size:.78rem;font-weight:700;">PO:</label><select id="amzPoSelect" class="amz-select"></select></div>
             </div>
             <div id="amzFallbackWrap" hidden style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px dashed var(--rule-strong);">
-              <div class="amz-row-flex">
-                <span style="font-size:.77rem;color:var(--ink-3);">Offline fallback: Google Sheet se copy-paste karein ya Excel upload karein</span>
-                <input type="file" id="amzSheetFile" accept=".xlsx,.xls,.csv" hidden>
-                <button type="button" class="btn secondary sm" id="amzSheetFileBtn">📂 Upload Excel / CSV</button>
-              </div>
+              <div class="amz-row-flex"><span style="font-size:.77rem;color:var(--ink-3);">Offline fallback</span><input type="file" id="amzSheetFile" accept=".xlsx,.xls,.csv" hidden><button type="button" class="btn secondary sm" id="amzSheetFileBtn">📂 Upload Excel / CSV</button></div>
               <textarea id="amzPasteArea" class="amz-paste" placeholder="Ctrl+V Google Sheet rows here..."></textarea>
             </div>
           </div>
         </div>
 
         <div id="amzResultsArea" hidden style="display:flex;flex-direction:column;gap:12px;">
+          <div class="amz-party-strip" id="amzPartyMeta"></div>
+          <div class="amz-save-bar" id="amzSaveBar">
+            <div class="field"><label for="amzInvNo">Invoice Number (Optional / Editable later)</label><input id="amzInvNo" placeholder="e.g. S001/26-27/03926"></div>
+            <div class="field" style="max-width:170px;"><label for="amzInvDate">Invoice Date</label><input id="amzInvDate" type="date"></div>
+            <button type="button" class="btn sm" id="amzSaveLogBtn">💾 Save to Amazon Log</button>
+            <button type="button" class="btn secondary sm" id="amzOpenLogBtn">📋 Amazon Log (<span id="amzLogCnt">0</span>)</button>
+            <span id="amzSaveMsg" style="font-size:.8rem;font-weight:600;color:var(--ok);"></span>
+          </div>
+
           <div class="amz-kpis" id="amzKpis"></div>
           <div class="amz-alert-box" id="amzAlertBox" hidden></div>
 
           <div class="amz-gst-wrap">
             <table style="width:100%;">
-              <thead>
-                <tr>
-                  <th>GST Slab</th>
-                  <th class="num">Line Items</th>
-                  <th class="num">DC Qty</th>
-                  <th class="num">Taxable Value (Excl. GST)</th>
-                  <th class="num">GST Amount</th>
-                  <th class="num">Predicted Value (Incl. GST)</th>
-                </tr>
-              </thead>
+              <thead><tr><th>GST Slab</th><th class="num">Line Items</th><th class="num">DC Qty</th><th class="num">Taxable Value</th><th class="num">GST Amount</th><th class="num">Predicted Value (Incl. GST)</th></tr></thead>
               <tbody id="amzGstTbody"></tbody>
             </table>
           </div>
 
           <div class="log-tools">
             <div class="tool-left">
-              <div class="chips" id="amzFilterChips" role="group" aria-label="Filter audit rows">
+              <div class="chips" id="amzFilterChips">
                 <button type="button" class="chip" data-af="all" aria-pressed="true">All</button>
-                <button type="button" class="chip" data-af="err" aria-pressed="false">Errors Only</button>
+                <button type="button" class="chip" data-af="err" aria-pressed="false">Errors</button>
                 <button type="button" class="chip" data-af="warn" aria-pressed="false">Warnings / Short</button>
-                <button type="button" class="chip" data-af="ok" aria-pressed="false">Matched OK</button>
+                <button type="button" class="chip" data-af="ok" aria-pressed="false">OK</button>
               </div>
-              <input type="search" id="amzSearch" placeholder="Search SKU, ASIN, Item, HSN...">
+              <input type="search" id="amzSearch" placeholder="Search SKU, ASIN, Item...">
+              <div class="amz-col-wrap">
+                <button type="button" class="btn quiet sm" id="amzColBtn">🎛️ Columns ▾</button>
+                <div class="amz-col-menu" id="amzColMenu" hidden></div>
+              </div>
             </div>
             <div class="actions">
               <button type="button" class="btn quiet sm" id="amzCopyWaBtn">💬 Copy Error Summary</button>
@@ -7392,147 +7543,142 @@ maybeRun();
 
           <div class="amz-table-wrap">
             <table id="amzAuditTable">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Sheet SKU / ASIN</th>
-                  <th>DC SKU &amp; Match</th>
-                  <th>Item Description</th>
-                  <th class="num">PO / Sent Qty</th>
-                  <th class="num">DC Qty</th>
-                  <th class="num">Sheet Rate</th>
-                  <th class="num">DC Rate</th>
-                  <th class="num">Base Diff</th>
-                  <th class="num">GST %</th>
-                  <th>HSN (Sheet / DC)</th>
-                  <th class="num">Predicted Total</th>
-                  <th>Audit Status &amp; Issues</th>
-                </tr>
-              </thead>
+              <thead><tr>
+                <th>#</th><th>Sheet SKU / ASIN</th><th>DC SKU &amp; Match</th><th>Item Description</th>
+                <th class="num">PO / Sent Qty</th><th class="num">DC Qty</th><th class="num">Sheet Rate</th>
+                <th class="num">DC Rate</th><th class="num">Base Diff</th><th class="num">GST %</th>
+                <th>HSN (Sheet / DC)</th><th class="num">Predicted Total</th><th>Audit Status &amp; Issues</th>
+              </tr></thead>
               <tbody id="amzAuditTbody"></tbody>
             </table>
           </div>
         </div>
-      </div>
-    `;
+      </div>`;
     document.body.appendChild(dlg);
 
-    // Wire events
+    // Events
     document.getElementById("amzCloseBtn").addEventListener("click", () => dlg.close());
-    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
-
-    document.getElementById("amzToggleSetupBtn").addEventListener("click", () => {
-      const box = document.getElementById("amzSetupBox");
-      box.hidden = !box.hidden;
-    });
-    document.getElementById("amzToggleFallbackBtn").addEventListener("click", () => {
-      const fb = document.getElementById("amzFallbackWrap");
-      fb.hidden = !fb.hidden;
-    });
+    document.getElementById("amzToggleSetupBtn").addEventListener("click", () => { if (!isAdmin()) return; const b = document.getElementById("amzSetupBox"); b.hidden = !b.hidden; });
+    document.getElementById("amzToggleFallbackBtn").addEventListener("click", () => { const fb = document.getElementById("amzFallbackWrap"); fb.hidden = !fb.hidden; });
     document.getElementById("amzCopyScriptBtn").addEventListener("click", () => {
       navigator.clipboard.writeText(APPS_SCRIPT_TEMPLATE).then(() => {
-        if (window.ugToast) ugToast("📋 Apps Script code copied! Paste in Google Sheet → Extensions → Apps Script.");
+        if (window.ugToast) ugToast("📋 Updated Apps Script (Tez + FC) copied!");
       });
     });
+
     document.getElementById("amzSaveUrlBtn").addEventListener("click", async () => {
+      if (!isAdmin()) return;
       const url = clean(document.getElementById("amzUrlInput").value);
-      if (!url || !/^https:\/\/script\.google\.com\//i.test(url)) {
-        if (window.ugToast) ugToast("⚠️ Valid Apps Script Web App URL (https://script.google.com/...) paste karein.", "err");
+      if (!sec().isValidAppsScriptUrl(url)) {
+        if (window.ugToast) ugToast("⚠️ Sirf valid https://script.google.com/macros/s/.../exec URL allowed hai.", "err");
         return;
       }
       state.sheetUrl = url;
       try { localStorage.setItem(LS_URL_KEY, url); } catch (e) {}
-      saveUrlToCloud(url);
-      const ok = await pingSheetUrl(false);
-      if (ok) document.getElementById("amzSetupBox").hidden = true;
+      if (getDb()) getDb().ref(FB_URL_PATH).set(url).catch(() => {});
+      if (await pingSheetUrl(false)) document.getElementById("amzSetupBox").hidden = true;
+      if (api()) api().logSecurity("Updated Amazon Sheet URL", "Apps Script URL connected");
     });
 
-    document.getElementById("amzFetchBtn").addEventListener("click", () => {
-      fetchFromLiveSheet(document.getElementById("amzLookupInput").value);
-    });
-    document.getElementById("amzLookupInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") { e.preventDefault(); fetchFromLiveSheet(e.target.value); }
-    });
+    document.getElementById("amzFetchBtn").addEventListener("click", () => fetchFromLiveSheet(document.getElementById("amzLookupInput").value));
+    document.getElementById("amzLookupInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); fetchFromLiveSheet(e.target.value); } });
 
     document.getElementById("amzClearBtn").addEventListener("click", () => {
-      state.allPoGroups.clear(); state.selectedPo = ""; state.sheetSource = "";
-      state.dc = null; state.audit = null; state.filter = "all"; state.q = "";
-      document.getElementById("amzPasteArea").value = "";
-      document.getElementById("amzLookupInput").value = "";
-      document.getElementById("amzSheetStatus").textContent = "DC upload karein ya PO / Appointment ID daal kar Fetch dabayein...";
+      state.allPoGroups.clear(); state.selectedPo = ""; state.sheetSource = ""; state.dc = null; state.audit = null; state.filter = "all"; state.q = "";
+      document.getElementById("amzPasteArea").value = ""; document.getElementById("amzLookupInput").value = "";
+      document.getElementById("amzInvNo").value = ""; document.getElementById("amzInvDate").value = "";
+      document.getElementById("amzSheetStatus").textContent = "DC upload karein ya Fetch dabayein...";
       document.getElementById("amzPoPickWrap").hidden = true;
       document.getElementById("amzDcSlot").dataset.state = "empty";
       document.getElementById("amzDcBadge").textContent = "Required";
       document.getElementById("amzDcMain").textContent = "Drop Delivery Challan PDF here or click to choose";
-      document.getElementById("amzDcSub").textContent = "DC upload karte hi Month + PO Number auto-detect hokar Google Sheet se data fetch ho jayega";
+      document.getElementById("amzDcSub").textContent = "Month + PO Number auto-detect hokar Sheet se fetch hoga";
       document.getElementById("amzResultsArea").hidden = true;
     });
 
-    // Offline paste fallback
-    const pasteEl = document.getElementById("amzPasteArea");
-    let pasteTimer = null;
-    pasteEl.addEventListener("input", () => {
-      clearTimeout(pasteTimer);
-      pasteTimer = setTimeout(() => {
-        const raw = pasteEl.value.trim();
-        if (!raw) return;
-        try {
-          parseAmazonSheetGrid(raw.split(/\r?\n/).map(l => l.split("\t")), "Google Sheet Paste");
-          refreshPoDropdown(); runAudit();
-        } catch (err) {
-          document.getElementById("amzSheetStatus").innerHTML = `<span class="amz-diff-bad">${esc(err.message)}</span>`;
-        }
-      }, 180);
+    // Column filter menu
+    const colBtn = document.getElementById("amzColBtn"), colMenu = document.getElementById("amzColMenu");
+    colMenu.innerHTML = AMZ_COLS.map(c => `<label><input type="checkbox" data-colidx="${c.idx}" ${visibleCols[c.idx] ? "checked" : ""}><span>${esc(c.label)}</span></label>`).join("");
+    colBtn.addEventListener("click", e => { e.stopPropagation(); colMenu.hidden = !colMenu.hidden; });
+    document.addEventListener("click", e => { if (!colMenu.contains(e.target) && e.target !== colBtn) colMenu.hidden = true; });
+    colMenu.addEventListener("change", e => {
+      const cb = e.target.closest("[data-colidx]"); if (!cb) return;
+      visibleCols[Number(cb.dataset.colidx)] = cb.checked;
+      try { localStorage.setItem(COL_PREF_KEY, JSON.stringify(visibleCols)); } catch (err) {}
+      applyColVisibility();
     });
 
-    // Offline Excel upload fallback
+    // Save / Open Amazon Log
+    document.getElementById("amzSaveLogBtn").addEventListener("click", () => {
+      if (!canEditLog() || !state.audit || !state.dc) return;
+      const a = state.audit, t = a.totals, dm = state.dc.meta || {};
+      const rec = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        apptId: a.group.apptId || "", poNumber: a.poName || "",
+        customer: dm.customer || "Etrade Marketing Private Limited",
+        fc: a.group.fc || dm.site_code || "",
+        poQty: t.xlPoQtySum, dcQty: t.dcQtySum, dcDate: dm.dc_date || "", dcNumber: dm.dc_number || "",
+        invoiceValue: t.predGrandSum,
+        invoiceNo: clean(document.getElementById("amzInvNo").value),
+        invoiceDate: document.getElementById("amzInvDate").value || "",
+        savedAt: new Date().toISOString()
+      };
+      const ex = amzLogRows.findIndex(x => normId(x.poNumber) === normId(rec.poNumber) && normId(x.dcNumber) === normId(rec.dcNumber));
+      if (ex >= 0) {
+        if (!confirm(`PO ${rec.poNumber} + DC ${rec.dcNumber} pehle se Amazon Log me hai. Replace karein?`)) return;
+        rec.id = amzLogRows[ex].id;
+        if (!rec.invoiceNo) rec.invoiceNo = amzLogRows[ex].invoiceNo || "";
+        if (!rec.invoiceDate) rec.invoiceDate = amzLogRows[ex].invoiceDate || "";
+        amzLogRows[ex] = rec;
+      } else amzLogRows.unshift(rec);
+      persistAmzLog(true);
+      document.getElementById("amzSaveMsg").textContent = `✅ Saved (${rec.poNumber})`;
+      if (window.__ivpLogActivity) window.__ivpLogActivity("log", `Saved Amazon Log ${rec.poNumber}`, `DC: ${rec.dcNumber} · ${fmtINR(rec.invoiceValue)}`);
+      setTimeout(() => { const m = document.getElementById("amzSaveMsg"); if (m) m.textContent = ""; }, 3000);
+    });
+    document.getElementById("amzOpenLogBtn").addEventListener("click", () => {
+      if (!canViewLog()) return;
+      renderAmzLogTable(); document.getElementById("amzLogDialog").showModal();
+    });
+
+    // Offline paste & Excel
+    let pt = null;
+    document.getElementById("amzPasteArea").addEventListener("input", e => {
+      clearTimeout(pt);
+      pt = setTimeout(() => {
+        const raw = e.target.value.trim(); if (!raw) return;
+        try { parseAmazonSheetGrid(raw.split(/\r?\n/).map(l => l.split("\t")), "Google Sheet Paste"); refreshPoDropdown(); runAudit(); }
+        catch (err) { document.getElementById("amzSheetStatus").innerHTML = `<span class="amz-diff-bad">${esc(err.message)}</span>`; }
+      }, 180);
+    });
     document.getElementById("amzSheetFileBtn").addEventListener("click", () => document.getElementById("amzSheetFile").click());
     document.getElementById("amzSheetFile").addEventListener("change", async e => {
       const f = e.target.files[0]; e.target.value = ""; if (!f) return;
       try {
         const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
-        parseAmazonSheetGrid(rows, f.name);
+        parseAmazonSheetGrid(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" }), f.name);
         refreshPoDropdown(); runAudit();
-        if (window.ugToast) ugToast(`✅ Loaded ${f.name} (${state.allPoGroups.size} PO block${state.allPoGroups.size > 1 ? "s" : ""})`);
-      } catch (err) {
-        document.getElementById("amzSheetStatus").innerHTML = `<span class="amz-diff-bad">${esc(err.message)}</span>`;
-      }
+      } catch (err) { document.getElementById("amzSheetStatus").innerHTML = `<span class="amz-diff-bad">${esc(err.message)}</span>`; }
     });
+    document.getElementById("amzPoSelect").addEventListener("change", e => { state.selectedPo = e.target.value; runAudit(); });
 
-    document.getElementById("amzPoSelect").addEventListener("change", e => {
-      state.selectedPo = e.target.value; runAudit();
-    });
-
-    // DC PDF upload -> Auto-detect Month & PO Ref -> Auto-Fetch from Live Google Sheet!
-    const dcSlot = document.getElementById("amzDcSlot");
-    const dcInp = document.getElementById("amzDcFile");
+    // DC drop
+    const dcSlot = document.getElementById("amzDcSlot"), dcInp = document.getElementById("amzDcFile");
     async function loadDcFile(f) {
       if (!f) return;
-      dcSlot.dataset.state = "loading";
-      document.getElementById("amzDcBadge").textContent = "Reading...";
+      dcSlot.dataset.state = "loading"; document.getElementById("amzDcBadge").textContent = "Reading...";
       try {
         state.dc = await parseAmazonDC(f);
-        dcSlot.dataset.state = "ok";
-        document.getElementById("amzDcBadge").textContent = "Loaded";
-        document.getElementById("amzDcMain").textContent = `${state.dc.meta.dc_number || f.name}`;
-        document.getElementById("amzDcSub").textContent = `${state.dc.items.length} items · PO Ref: ${state.dc.meta.po_number_ref || "—"} · Date: ${state.dc.meta.dc_date || "—"}`;
-
-        const poRef = state.dc.meta.po_number_ref || "";
-        const mHint = monthHintFromDcDate(state.dc.meta.dc_date);
+        dcSlot.dataset.state = "ok"; document.getElementById("amzDcBadge").textContent = "Loaded";
+        document.getElementById("amzDcMain").textContent = state.dc.meta.dc_number || f.name;
+        document.getElementById("amzDcSub").textContent = `${state.dc.items.length} items · PO: ${state.dc.meta.po_number_ref || "—"} · Date: ${state.dc.meta.dc_date || "—"}`;
+        const poRef = state.dc.meta.po_number_ref || "", mHint = monthHintFromDcDate(state.dc.meta.dc_date);
         if (poRef) document.getElementById("amzLookupInput").value = poRef;
-
-        // If Sheet URL is connected and we don't already have this PO loaded, AUTO-FETCH!
-        const alreadyHasPo = poRef && [...state.allPoGroups.keys()].some(k => normId(k) === normId(poRef));
-        if (state.sheetUrl && poRef && !alreadyHasPo) {
-          await fetchFromLiveSheet(poRef, mHint);
-        } else {
-          autoSelectPo(); refreshPoDropdown(); runAudit();
-        }
+        const hasPo = poRef && [...state.allPoGroups.keys()].some(k => normId(k) === normId(poRef));
+        if (state.sheetUrl && poRef && !hasPo) await fetchFromLiveSheet(poRef, mHint);
+        else { autoSelectPo(); refreshPoDropdown(); runAudit(); }
       } catch (err) {
-        state.dc = null;
-        dcSlot.dataset.state = "error";
-        document.getElementById("amzDcBadge").textContent = "Error";
+        state.dc = null; dcSlot.dataset.state = "error"; document.getElementById("amzDcBadge").textContent = "Error";
         document.getElementById("amzDcSub").textContent = err.message;
       }
     }
@@ -7547,89 +7693,58 @@ maybeRun();
       document.querySelectorAll("#amzFilterChips [data-af]").forEach(b => b.setAttribute("aria-pressed", String(b === c)));
       renderAuditTableOnly();
     });
-    document.getElementById("amzSearch").addEventListener("input", e => {
-      state.q = e.target.value.trim().toLowerCase(); renderAuditTableOnly();
-    });
+    document.getElementById("amzSearch").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); renderAuditTableOnly(); });
 
     document.getElementById("amzCopyWaBtn").addEventListener("click", () => {
-      if (!state.audit) return;
+      if (!canExport() || !state.audit) return;
       const a = state.audit, t = a.totals;
-      const lines = [
+      const txt = [
         `*UGAOO Amazon PO vs DC Audit*`,
+        `Customer: ${state.dc.meta.customer || "—"} | Code: ${a.group.fc || state.dc.meta.site_code || "—"}`,
         `PO: ${a.poName}${a.group.apptId ? ` | Appt: ${a.group.apptId}` : ""} | DC: ${state.dc.meta.dc_number || "—"}`,
-        `Matched: ${t.matched}/${t.xlItems} items | Sent Qty: ${fmtQty(t.xlSentQtySum)} vs DC Qty: ${fmtQty(t.dcQtySum)}`,
-        `Predicted Invoice Value (Incl. GST): ${fmtINR(t.predGrandSum)} (Taxable: ${fmtINR(t.predBaseSum)} + GST: ${fmtINR(t.predGstSum)})`,
-        `DC Base Total: ${fmtINR(t.dcAmountSum)} | Base Diff: ${fmtINR(t.baseDiff)}`,
-        ``,
-        a.alerts.length ? `*Issues Found (${a.alerts.length}):*\n` + a.alerts.map((x, idx) => `${idx + 1}. ${x}`).join("\n") : `✅ Zero Amount or GST Formula Errors!`
-      ];
-      navigator.clipboard.writeText(lines.join("\n")).then(() => {
-        if (window.ugToast) ugToast("💬 Audit summary copied for WhatsApp!");
-      });
+        `Predicted Value (Incl. GST): ${fmtINR(t.predGrandSum)} (Base: ${fmtINR(t.predBaseSum)} + GST: ${fmtINR(t.predGstSum)})`,
+        `DC Base: ${fmtINR(t.dcAmountSum)} | Base Diff: ${fmtINR(t.baseDiff)}`,
+        a.alerts.length ? `*Issues (${a.alerts.length}):*\n` + a.alerts.map((x, i) => `${i + 1}. ${x}`).join("\n") : `✅ Zero Rate/Qty/GST Errors!`
+      ].join("\n");
+      navigator.clipboard.writeText(txt).then(() => { if (window.ugToast) ugToast("💬 Summary copied!"); });
     });
 
     document.getElementById("amzExportXlsxBtn").addEventListener("click", () => {
-      if (!state.audit) return;
-      const a = state.audit, t = a.totals;
+      if (!canExport() || !state.audit) return;
+      const a = state.audit, t = a.totals, dm = state.dc.meta || {};
       const wb = XLSX.utils.book_new();
       const sumRows = [
         ["Metric", "Value"],
-        ["PO Number", a.poName],
-        ["Appointment ID", a.group.apptId || ""],
-        ["FC", a.group.fc || ""],
-        ["DC Number", state.dc.meta.dc_number || ""],
-        ["DC Date", state.dc.meta.dc_date || ""],
-        ["Source", state.sheetSource],
-        ["Matched Items", `${t.matched} / ${t.xlItems}`],
-        ["PO Qty", t.xlPoQtySum],
-        ["Sheet Sent Qty", t.xlSentQtySum],
-        ["DC Qty", t.dcQtySum],
-        ["Predicted Taxable Value (Excl. GST)", t.predBaseSum],
-        ["Predicted GST Amount", t.predGstSum],
-        ["Predicted Invoice Value (Incl. GST)", t.predGrandSum],
-        ["DC Amount (Excl. GST)", t.dcAmountSum],
-        ["Base Amount Difference (DC - Predicted)", t.baseDiff],
-        ["Rate Errors", t.rateErrCnt],
-        ["Qty Errors", t.qtyErrCnt],
-        ["GST Formula Errors", t.gstFormulaErrCnt],
-        ["Short Shipped Items", t.shortShipCnt],
-        ["HSN / GST Warnings", t.hsnWarnCnt]
+        ["Customer", safeCell(dm.customer || "")], ["Address / FC Code", safeCell(a.group.fc || dm.site_code || "")],
+        ["Site Address", safeCell(dm.site_address || "")], ["Site GSTIN", safeCell(dm.site_gstin || "")],
+        ["PO Number", safeCell(a.poName)], ["Appointment ID", safeCell(a.group.apptId || "")],
+        ["DC Number", safeCell(dm.dc_number || "")], ["DC Date", safeCell(dm.dc_date || "")],
+        ["Predicted Taxable", t.predBaseSum], ["Predicted GST", t.predGstSum], ["Predicted Total (Incl. GST)", t.predGrandSum],
+        ["DC Base Amount", t.dcAmountSum], ["Base Diff", t.baseDiff],
+        ["Rate Errors", t.rateErrCnt], ["Qty Errors", t.qtyErrCnt], ["GST Formula Errors", t.gstFormulaErrCnt], ["Short Shipped", t.shortShipCnt]
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sumRows), "Audit Summary");
-
-      const lineRows = [[
-        "#", "Sheet SKU", "ASIN", "DC SKU", "Match Type", "Item Description",
-        "PO Qty", "Sent Qty", "DC Qty", "Short Qty", "Sheet Rate", "DC Rate",
-        "Rate Diff", "Predicted Base", "DC Amount", "Base Diff", "GST %",
-        "Predicted GST", "Predicted Total", "Sheet Total", "Total Diff", "Sheet HSN", "DC HSN", "Status", "Issues"
-      ]].concat(a.rows.map(r => [
-        r.sl, r.xl ? r.xl.sku : "", r.xl ? r.xl.asin : "", r.dc ? r.dc.item_code : "",
-        r.how, r.xl ? r.xl.title : (r.dc ? (r.dc.descFull || r.dc.desc) : ""),
-        r.xl ? r.xl.poQty : "", r.xl ? r.xl.sentQty : "", r.dc ? r.dc.dc_qty : 0, r.shortQty,
-        r.xl ? r.xl.cost : "", r.dc ? r.dc.dc_rate : "", r.rateDiff != null ? r.rateDiff : "",
-        r.predBase, r.dcBase, r.amtDiff, r.xl ? r.xl.gst : "",
-        r.predGst, r.predTotal, r.xl && r.xl.sheetTotal != null ? r.xl.sheetTotal : "",
-        r.gstFormDiff, r.xl ? (r.xl.hsnRaw || r.xl.hsn) : "", r.dc ? r.dc.hsn_raw : "",
-        r.sev.toUpperCase(), r.flags.join(" | ")
-      ]));
+      const lineRows = [["#", "Sheet SKU", "ASIN", "DC SKU", "Match", "Item", "PO Qty", "Sent Qty", "DC Qty", "Sheet Rate", "DC Rate", "Base Diff", "GST %", "Predicted Total", "Sheet HSN", "DC HSN", "Status", "Issues"]]
+        .concat(a.rows.map(r => [
+          r.sl, safeCell(r.xl ? r.xl.sku : ""), safeCell(r.xl ? r.xl.asin : ""), safeCell(r.dc ? r.dc.item_code : ""),
+          safeCell(r.how), safeCell(r.xl ? r.xl.title : (r.dc ? (r.dc.descFull || r.dc.desc) : "")),
+          r.xl ? r.xl.poQty : "", r.xl ? r.xl.sentQty : "", r.dc ? r.dc.dc_qty : 0,
+          r.xl ? r.xl.cost : "", r.dc ? r.dc.dc_rate : "", r.amtDiff, r.xl ? r.xl.gst : "", r.predTotal,
+          safeCell(r.xl ? (r.xl.hsnRaw || r.xl.hsn) : ""), safeCell(r.dc ? r.dc.hsn_raw : ""),
+          r.sev.toUpperCase(), safeCell(r.flags.join(" | "))
+        ]));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lineRows), "Line-by-Line Audit");
-
-      const gstRows = [["GST %", "Items", "DC Qty", "Taxable Value", "GST Amount", "Predicted Total Incl. GST"]]
-        .concat(a.gstSlabs.map(s => [s.gst + "%", s.items, s.qty, s.taxable, s.gstAmt, s.total]));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(gstRows), "GST Slab Summary");
-
-      XLSX.writeFile(wb, `Amazon_Audit_${a.poName || "PO"}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.writeFile(wb, `Amazon_Audit_${String(a.poName || "PO").replace(/[^A-Za-z0-9_-]/g, "")}_${new Date().toISOString().slice(0, 10)}.xlsx`);
     });
 
+    persistAmzLog(false);
     pingSheetUrl(true);
-    initCloudUrlSync();
+    initCloudSync();
   }
 
   function refreshPoDropdown() {
     const keys = [...state.allPoGroups.keys()];
-    const st = document.getElementById("amzSheetStatus");
-    const wrap = document.getElementById("amzPoPickWrap");
-    const sel = document.getElementById("amzPoSelect");
+    const st = document.getElementById("amzSheetStatus"), wrap = document.getElementById("amzPoPickWrap"), sel = document.getElementById("amzPoSelect");
     if (!keys.length) { wrap.hidden = true; return; }
     const grp = state.allPoGroups.get(state.selectedPo);
     st.innerHTML = `<span class="amz-diff-ok">✅ ${esc(state.sheetSource)}</span> · PO: <b>${esc(state.selectedPo)}</b>${grp && grp.apptId ? ` · Appt: <b>${esc(grp.apptId)}</b>` : ""} (${grp ? grp.items.length : 0} items)`;
@@ -7641,77 +7756,38 @@ maybeRun();
     const area = document.getElementById("amzResultsArea");
     if (!state.audit) { area.hidden = true; return; }
     area.hidden = false;
-    const a = state.audit, t = a.totals;
+    const a = state.audit, t = a.totals, dm = state.dc.meta || {};
+    document.getElementById("amzPartyMeta").innerHTML = `
+      <div><small>Customer</small><b>${esc(dm.customer || "—")}</b></div>
+      <div><small>Address / FC Code</small><b>${esc(a.group.fc || dm.site_code || "—")}</b></div>
+      <div><small>Site Address</small><b>${esc(dm.site_address || dm.site_name || "—")}</b></div>
+      <div><small>Site GSTIN</small><b>${esc(dm.site_gstin || "—")}</b></div>
+      <div><small>Appt ID / PO</small><b>${esc(a.group.apptId || "—")} · ${esc(a.poName)}</b></div>
+      <div><small>DC No / Date</small><b>${esc(dm.dc_number || "—")} (${esc(dm.dc_date || "—")})</b></div>`;
 
-    const diffCls = Math.abs(t.baseDiff) >= 0.01 ? "bad" : "ok";
     const errTotal = t.rateErrCnt + t.qtyErrCnt + t.gstFormulaErrCnt + t.unmatchedCnt;
     document.getElementById("amzKpis").innerHTML = `
-      <div class="amz-kpi ok">
-        <small>Predicted Invoice Value (Incl. GST)</small>
-        <b>${fmtINR(t.predGrandSum)}</b>
-        <span>Taxable: ${fmtINR(t.predBaseSum)} + GST: ${fmtINR(t.predGstSum)}</span>
-      </div>
-      <div class="amz-kpi ${diffCls}">
-        <small>Base Amount Diff (DC − Predicted)</small>
-        <b>${t.baseDiff > 0 ? "+" : ""}${fmtINR(t.baseDiff)}</b>
-        <span>Predicted ${fmtINR(t.predBaseSum)} vs DC ${fmtINR(t.dcAmountSum)}</span>
-      </div>
-      <div class="amz-kpi ${t.matched === t.xlItems && t.dcItems === t.matched ? "ok" : "warn"}">
-        <small>Items &amp; Qty Reconciled</small>
-        <b>${t.matched} / ${t.xlItems}</b>
-        <span>PO ${fmtQty(t.xlPoQtySum)} · Sent ${fmtQty(t.xlSentQtySum)} · DC ${fmtQty(t.dcQtySum)}</span>
-      </div>
-      <div class="amz-kpi ${errTotal > 0 ? "bad" : (t.hsnWarnCnt + t.shortShipCnt > 0 ? "warn" : "ok")}">
-        <small>Errors &amp; Warnings</small>
-        <b>${errTotal} Err · ${t.hsnWarnCnt + t.shortShipCnt} Warn</b>
-        <span>Rate: ${t.rateErrCnt} · Qty: ${t.qtyErrCnt} · Short: ${t.shortShipCnt} · HSN: ${t.hsnWarnCnt}</span>
-      </div>
-    `;
+      <div class="amz-kpi ok"><small>Predicted Value (Incl. GST)</small><b>${fmtINR(t.predGrandSum)}</b><span>Base: ${fmtINR(t.predBaseSum)} + GST: ${fmtINR(t.predGstSum)}</span></div>
+      <div class="amz-kpi ${Math.abs(t.baseDiff) >= 0.01 ? "bad" : "ok"}"><small>Base Diff (DC − Predicted)</small><b>${t.baseDiff > 0 ? "+" : ""}${fmtINR(t.baseDiff)}</b><span>Pred ${fmtINR(t.predBaseSum)} vs DC ${fmtINR(t.dcAmountSum)}</span></div>
+      <div class="amz-kpi ${t.matched === t.xlItems && t.dcItems === t.matched ? "ok" : "warn"}"><small>Items &amp; Qty</small><b>${t.matched} / ${t.xlItems}</b><span>PO ${fmtQty(t.xlPoQtySum)} · Sent ${fmtQty(t.xlSentQtySum)} · DC ${fmtQty(t.dcQtySum)}</span></div>
+      <div class="amz-kpi ${errTotal > 0 ? "bad" : (t.shortShipCnt > 0 ? "warn" : "ok")}"><small>Errors &amp; Short Ship</small><b>${errTotal} Err · ${t.shortShipCnt} Short</b><span>Rate: ${t.rateErrCnt} · Qty: ${t.qtyErrCnt} · GST Form: ${t.gstFormulaErrCnt}</span></div>`;
 
-    const ab = document.getElementById("amzAlertBox");
-    ab.hidden = false;
-    if (errTotal > 0) {
-      ab.className = "amz-alert-box bad";
-      ab.innerHTML = `<strong>🚨 ${errTotal} Error(s) Found — Fix Before Billing:</strong><ul>${a.alerts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
-    } else if (a.alerts.length) {
-      ab.className = "amz-alert-box warn";
-      ab.innerHTML = `<strong>⚠️ Amount &amp; Qty Exact Match, but ${a.alerts.length} Warning(s):</strong><ul>${a.alerts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
-    } else {
-      ab.className = "amz-alert-box ok";
-      ab.innerHTML = `<strong>✅ 100% Clean Audit:</strong> Sabhi ${t.xlItems} items ka Amount, Rate, Qty, GST formula aur HSN perfectly match kar raha hai!`;
-    }
+    const ab = document.getElementById("amzAlertBox"); ab.hidden = false;
+    if (errTotal > 0) { ab.className = "amz-alert-box bad"; ab.innerHTML = `<strong>🚨 ${errTotal} Error(s) Found:</strong><ul>${a.alerts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`; }
+    else if (a.alerts.length) { ab.className = "amz-alert-box warn"; ab.innerHTML = `<strong>⚠️ ${a.alerts.length} Warning(s):</strong><ul>${a.alerts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`; }
+    else { ab.className = "amz-alert-box ok"; ab.innerHTML = `<strong>✅ Clean Audit:</strong> Sabhi ${t.xlItems} items ka Qty, Rate, GST% aur Amount exact match hai!`; }
 
     document.getElementById("amzGstTbody").innerHTML = a.gstSlabs.map(s => `
-      <tr>
-        <td class="strong">${s.gst}% GST</td>
-        <td class="num">${s.items}</td>
-        <td class="num">${fmtQty(s.qty)}</td>
-        <td class="num">${fmtINR(s.taxable)}</td>
-        <td class="num">${fmtINR(s.gstAmt)}</td>
-        <td class="num strong">${fmtINR(s.total)}</td>
-      </tr>
-    `).join("") + `
-      <tr style="background:var(--sunken);font-weight:700;">
-        <td>Total</td>
-        <td class="num">${t.xlItems}</td>
-        <td class="num">${fmtQty(t.dcQtySum)}</td>
-        <td class="num">${fmtINR(t.predBaseSum)}</td>
-        <td class="num">${fmtINR(t.predGstSum)}</td>
-        <td class="num">${fmtINR(t.predGrandSum)}</td>
-      </tr>
-    `;
+      <tr><td class="strong">${s.gst}% GST</td><td class="num">${s.items}</td><td class="num">${fmtQty(s.qty)}</td><td class="num">${fmtINR(s.taxable)}</td><td class="num">${fmtINR(s.gstAmt)}</td><td class="num strong">${fmtINR(s.total)}</td></tr>
+    `).join("") + `<tr style="background:var(--sunken);font-weight:700;"><td>Total</td><td class="num">${t.xlItems}</td><td class="num">${fmtQty(t.dcQtySum)}</td><td class="num">${fmtINR(t.predBaseSum)}</td><td class="num">${fmtINR(t.predGstSum)}</td><td class="num">${fmtINR(t.predGrandSum)}</td></tr>`;
 
-    const cErr = a.rows.filter(r => r.sev === "err").length;
-    const cWarn = a.rows.filter(r => r.sev === "warn").length;
-    const cOk = a.rows.filter(r => r.sev === "ok").length;
     const chips = document.querySelectorAll("#amzFilterChips [data-af]");
     if (chips.length === 4) {
       chips[0].textContent = `All (${a.rows.length})`;
-      chips[1].textContent = `Errors (${cErr})`;
-      chips[2].textContent = `Warnings / Short (${cWarn})`;
-      chips[3].textContent = `OK (${cOk})`;
+      chips[1].textContent = `Errors (${a.rows.filter(r => r.sev === "err").length})`;
+      chips[2].textContent = `Warnings / Short (${a.rows.filter(r => r.sev === "warn").length})`;
+      chips[3].textContent = `OK (${a.rows.filter(r => r.sev === "ok").length})`;
     }
-
     renderAuditTableOnly();
   }
 
@@ -7721,16 +7797,14 @@ maybeRun();
     const vis = state.audit.rows.filter(r => {
       if (state.filter !== "all" && r.sev !== state.filter) return false;
       if (state.q) {
-        const hay = `${r.xl ? r.xl.sku + " " + r.xl.asin + " " + r.xl.title + " " + r.xl.hsn : ""} ${r.dc ? r.dc.item_code + " " + (r.dc.descFull || r.dc.desc) + " " + r.dc.hsn_raw : ""} ${r.flags.join(" ")}`.toLowerCase();
+        const hay = `${r.xl ? r.xl.sku + " " + r.xl.asin + " " + r.xl.title : ""} ${r.dc ? r.dc.item_code + " " + (r.dc.descFull || r.dc.desc) : ""} ${r.flags.join(" ")}`.toLowerCase();
         if (!hay.includes(state.q)) return false;
       }
       return true;
     });
-
     tb.innerHTML = vis.length ? vis.map(r => {
       const cls = r.sev === "err" ? "amz-err" : (r.sev === "warn" ? "amz-warn" : "");
       const pill = r.sev === "err" ? `<span class="pill review">Error</span>` : (r.sev === "warn" ? `<span class="pill warn">Warning</span>` : `<span class="pill ok">OK</span>`);
-      const hsnDiff = r.xl && r.dc && r.xl.hsn && r.dc.hsn && r.xl.hsn !== r.dc.hsn;
       return `<tr class="${cls}">
         <td>${r.sl}</td>
         <td><span class="sku">${esc(r.xl ? r.xl.sku : "—")}</span><span class="amz-sub">${esc(r.xl ? r.xl.asin : "")}</span></td>
@@ -7742,19 +7816,15 @@ maybeRun();
         <td class="num ${r.rateDiff && Math.abs(r.rateDiff) >= 0.01 ? "amz-diff-bad" : ""}">${r.dc ? fmtINR(r.dc.dc_rate) : "—"}</td>
         <td class="num ${Math.abs(r.amtDiff) >= 0.01 ? "amz-diff-bad" : "amz-diff-ok"}">${r.amtDiff > 0 ? "+" : ""}${fmtINR(r.amtDiff)}</td>
         <td class="num">${r.xl ? r.xl.gst + "%" : "—"}</td>
-        <td class="${hsnDiff ? "amz-diff-warn" : ""}">${esc(r.xl ? (r.xl.hsnRaw || r.xl.hsn) : "—")}${r.dc ? `<span class="amz-sub">DC: ${esc(r.dc.hsn_raw)}</span>` : ""}</td>
+        <td>${esc(r.xl ? (r.xl.hsnRaw || r.xl.hsn) : "—")}${r.dc ? `<span class="amz-sub">DC: ${esc(r.dc.hsn_raw)}</span>` : ""}</td>
         <td class="num ${Math.abs(r.gstFormDiff) >= 0.05 ? "amz-diff-bad" : ""}">${fmtINR(r.predTotal)}</td>
         <td>${pill}${r.flags.length ? `<div class="amz-sub" style="margin-top:3px;color:var(--ink);">${r.flags.map(esc).join("<br>")}</div>` : ""}</td>
       </tr>`;
     }).join("") : `<tr><td colspan="13" class="no-rows">Is filter me koi row nahi hai.</td></tr>`;
+    applyColVisibility();
   }
 
-  function openDialog() {
-    ensureUI();
-    const dlg = document.getElementById("amzAuditDialog");
-    if (dlg && !dlg.open) dlg.showModal();
-  }
-
+  function openDialog() { ensureUI(); const dlg = document.getElementById("amzAuditDialog"); if (dlg && !dlg.open) dlg.showModal(); }
   ensureUI();
 })();
 </script>
