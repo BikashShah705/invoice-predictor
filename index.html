@@ -2840,12 +2840,17 @@ function compare(po, dc) {
   const groups = new Map();
   lines.forEach(L => { if (L.sku) { if (!groups.has(L.sku)) groups.set(L.sku, []); groups.get(L.sku).push(L); } });
 
-  // pass 1: DC lines whose rate equals the PO line's landing rate OR basic cost price go to that line (never above its PO qty)
+  // pass 1: DC lines whose rate equals the PO landing rate OR basic (excl. GST) rate go to that line
   groups.forEach((arr, sku) => {
     const ents = dcEntries.get(sku) || [];
     arr.forEach(L => { L.onDc = ents.length > 0; L.dcQty = 0; });
     arr.forEach(L => ents.forEach(e => {
-      const basicRate = L._it ? L._it.basic_cost_price : null;
+      const it = L._it || L;
+      const gst = Number(it.gst ?? it.gst_pct ?? it.tax_pct ?? ((Number(it.cgst || 0) + Number(it.sgst || 0) + Number(it.igst || 0)))) || 0;
+      const basicRate =
+        it.basic_cost_price ?? it.basic_cost ?? it.basic_rate ?? it.basic ??
+        it.base_rate ?? it.cost_price ??
+        (gst > 0 ? +(L.unit / (1 + gst / 100)).toFixed(2) : L.unit);
       if (e.rem > 0 && (sameRate(e.rate, L.unit) || sameRate(e.rate, basicRate))) {
         const take = Math.min(e.rem, Math.max(0, L.poQty - L.dcQty));
         L.dcQty += take;
