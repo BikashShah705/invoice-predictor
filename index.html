@@ -2840,18 +2840,22 @@ function compare(po, dc) {
   const groups = new Map();
   lines.forEach(L => { if (L.sku) { if (!groups.has(L.sku)) groups.set(L.sku, []); groups.get(L.sku).push(L); } });
 
-  // pass 1: DC lines whose rate equals the PO landing rate OR basic (excl. GST) rate go to that line
+  // pass 1: DC lines whose SKU matches the PO line go to that SKU first
+  // (1a: exact rate match first; 1b: remaining qty stays on same SKU even if DC rate is pre-tax & PO rate is post-tax)
   groups.forEach((arr, sku) => {
     const ents = dcEntries.get(sku) || [];
     arr.forEach(L => { L.onDc = ents.length > 0; L.dcQty = 0; });
+    // 1a: match by exact rate first (handles duplicate SKUs with different rates)
     arr.forEach(L => ents.forEach(e => {
-      const it = L._it || L;
-      const gst = Number(it.gst ?? it.gst_pct ?? it.tax_pct ?? ((Number(it.cgst || 0) + Number(it.sgst || 0) + Number(it.igst || 0)))) || 0;
-      const basicRate =
-        it.basic_cost_price ?? it.basic_cost ?? it.basic_rate ?? it.basic ??
-        it.base_rate ?? it.cost_price ??
-        (gst > 0 ? +(L.unit / (1 + gst / 100)).toFixed(2) : L.unit);
-      if (e.rem > 0 && (sameRate(e.rate, L.unit) || sameRate(e.rate, basicRate))) {
+      if (e.rem > 0 && sameRate(e.rate, L.unit)) {
+        const take = Math.min(e.rem, Math.max(0, L.poQty - L.dcQty));
+        L.dcQty += take;
+        e.rem -= take;
+      }
+    }));
+    // 1b: any leftover DC qty for this SAME SKU still belongs to this SKU (do NOT let pass 2 move it to another SKU)
+    arr.forEach(L => ents.forEach(e => {
+      if (e.rem > 0 && L.dcQty < L.poQty) {
         const take = Math.min(e.rem, Math.max(0, L.poQty - L.dcQty));
         L.dcQty += take;
         e.rem -= take;
